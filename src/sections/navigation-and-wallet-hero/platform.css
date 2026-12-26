@@ -1,0 +1,23 @@
+@scope (.navigation-and-wallet-hero-root) {
+  .ehZAiw { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; position: relative; }
+  @media (max-width: 600px) {
+    .ehZAiw { display: flex; flex-direction: column; gap: 12px; }
+  }
+  .lb-choice-card {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #f9f7f6;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.16s, border-color 0.16s, background 0.16s;
+  }
+  .lb-choice-card:hover {
+    background: #f4f2f1;
+    border-color: rgba(0, 0, 0, 0.16);
+    transform: translateY(-2px);
+  }
+}

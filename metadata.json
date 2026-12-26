@@ -1,0 +1,6 @@
+{
+  "name": "LittleBloom",
+  "description": "Learn something. Play something. Become something. An interactive, bilingual, offline-first learning universe for children aged 4–7 with 8 academies, 30 educational games, stories, Bloom AI, and parent analytics.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

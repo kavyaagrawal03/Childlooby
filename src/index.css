@@ -1,0 +1,373 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── LittleBloom Design System ──────────────────────────────────────────
+   Glassmorphic pastel analytics shell + warm editorial Welcome Board.
+   Fonts: Fraunces (display serif), Plus Jakarta Sans (UI/body),
+          Noto Sans Devanagari (crisp Hindi rendering).
+──────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+
+  /* Surfaces */
+  --bg: #efeae2;
+  --bg-top: #f7f4ee;
+  --bg-cream: #fbfaf7;
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-strong: rgba(255, 255, 255, 0.88);
+  --panel-solid: #ffffff;
+  --line: rgba(24, 32, 24, 0.08);
+  --line-strong: rgba(24, 32, 24, 0.16);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 12px 32px rgba(24, 32, 24, 0.06);
+  --shadow-lg: 0 24px 60px rgba(24, 32, 24, 0.14);
+
+  /* Ink */
+  --ink: #182018;
+  --ink-2: #3c463d;
+  --ink-3: #636f65;
+  --ink-soft: #859086;
+
+  /* Dock / Primary dark capsule */
+  --dock: #19211b;
+  --dock-ink: #f6f4ef;
+  --dock-muted: rgba(246, 244, 239, 0.56);
+  --dock-active: #ffffff;
+  --dock-active-ink: #182018;
+
+  /* Mesh background */
+  --mesh-1: #dff5ec;
+  --mesh-2: #ede6fb;
+  --mesh-3: #fef2c7;
+  --mesh-4: #dceeff;
+
+  /* Brand & semantic */
+  --accent: #10b981;
+  --accent-2: #6366f1;
+  --good: #059669;
+  --good-bg: rgba(16, 185, 129, 0.14);
+  --warn: #d97706;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --bad: #dc2626;
+  --bad-bg: rgba(239, 68, 68, 0.13);
+
+  /* Pastel KPI Tiles (Default: pastel palette) */
+  --tile-sky: linear-gradient(155deg, #dff0ff 0%, #c8e3ff 100%);
+  --tile-sky-ink: #0f3a66;
+  --tile-sky-accent: #2563eb;
+  --tile-mint: linear-gradient(155deg, #dcf8ec 0%, #c2f0dc 100%);
+  --tile-mint-ink: #0d4a34;
+  --tile-mint-accent: #059669;
+  --tile-lemon: linear-gradient(155deg, #fff6cc 0%, #fde9a2 100%);
+  --tile-lemon-ink: #5a4207;
+  --tile-lemon-accent: #d97706;
+  --tile-coral: linear-gradient(155deg, #ffe4de 0%, #ffd0c8 100%);
+  --tile-coral-ink: #642117;
+  --tile-coral-accent: #e11d48;
+  --tile-lavender: linear-gradient(155deg, #ede9fe 0%, #ddd6fe 100%);
+  --tile-lavender-ink: #3b2672;
+  --tile-lavender-accent: #6d28d9;
+
+  /* Gauge card */
+  --gauge-bg: linear-gradient(155deg, #1b2824 0%, #14222c 60%, #1f2035 100%);
+  --gauge-ink: #f7f8f5;
+  --gauge-muted: rgba(247, 248, 245, 0.65);
+
+  /* Radii */
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 30px;
+
+  color-scheme: light;
+}
+
+/* ── Palette Variants ── */
+:root[data-palette="ocean"] {
+  --mesh-1: #d4f1f9;
+  --mesh-2: #dce7ff;
+  --mesh-3: #e0f7f1;
+  --mesh-4: #f2f6ff;
+  --accent: #0284c7;
+  --accent-2: #0d9488;
+  --tile-sky: linear-gradient(155deg, #d7efff 0%, #b8e0ff 100%);
+  --tile-mint: linear-gradient(155deg, #d2f6f0 0%, #b2ebe2 100%);
+  --tile-lemon: linear-gradient(155deg, #e7efff 0%, #cdddfd 100%);
+  --tile-lemon-ink: #1e3a6e;
+  --tile-lemon-accent: #2563eb;
+  --tile-coral: linear-gradient(155deg, #e0f2fe 0%, #c7e8fd 100%);
+  --tile-coral-ink: #0c4a6e;
+  --tile-coral-accent: #0284c7;
+  --gauge-bg: linear-gradient(155deg, #0d2b45 0%, #123c58 60%, #0f4c5c 100%);
+}
+
+:root[data-palette="sage"] {
+  --mesh-1: #e4f0e2;
+  --mesh-2: #f4efe0;
+  --mesh-3: #ddebe3;
+  --mesh-4: #efeadd;
+  --accent: #3f6a4f;
+  --accent-2: #8c6d3f;
+  --tile-sky: linear-gradient(155deg, #e3eee7 0%, #cee2d5 100%);
+  --tile-sky-ink: #1f3c2a;
+  --tile-sky-accent: #2f6b47;
+  --tile-mint: linear-gradient(155deg, #eef2de 0%, #dfe7c4 100%);
+  --tile-mint-ink: #35421a;
+  --tile-mint-accent: #557023;
+  --tile-lemon: linear-gradient(155deg, #f9f0d8 0%, #f1e2b8 100%);
+  --tile-lemon-ink: #543e16;
+  --tile-lemon-accent: #9a6c1e;
+  --tile-coral: linear-gradient(155deg, #f3e4dc 0%, #e9d0c3 100%);
+  --tile-coral-ink: #562c1c;
+  --tile-coral-accent: #9c4a2d;
+  --gauge-bg: linear-gradient(155deg, #1d2c21 0%, #243326 60%, #2d382b 100%);
+}
+
+:root[data-palette="mono"] {
+  --mesh-1: #ecebe8;
+  --mesh-2: #e3e3e6;
+  --mesh-3: #f2f1ed;
+  --mesh-4: #e7e8eb;
+  --accent: #182018;
+  --accent-2: #52525b;
+  --tile-sky: linear-gradient(155deg, #f3f3f1 0%, #e7e7e4 100%);
+  --tile-sky-ink: #18181b;
+  --tile-sky-accent: #27272a;
+  --tile-mint: linear-gradient(155deg, #f0f2f0 0%, #e1e5e1 100%);
+  --tile-mint-ink: #18181b;
+  --tile-mint-accent: #3f3f46;
+  --tile-lemon: linear-gradient(155deg, #f5f4f0 0%, #e8e6e0 100%);
+  --tile-lemon-ink: #18181b;
+  --tile-lemon-accent: #52525b;
+  --tile-coral: linear-gradient(155deg, #f2f0f0 0%, #e4e1e1 100%);
+  --tile-coral-ink: #18181b;
+  --tile-coral-accent: #3f3f46;
+  --gauge-bg: linear-gradient(155deg, #18181b 0%, #27272a 100%);
+}
+
+/* ── Dark Mode Tokens ── */
+.dark {
+  --bg: #0f1412;
+  --bg-top: #141b18;
+  --bg-cream: #111614;
+  --panel: rgba(26, 33, 29, 0.72);
+  --panel-strong: rgba(28, 36, 32, 0.9);
+  --panel-solid: #1a211d;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  --ink: #f3f4f0;
+  --ink-2: #d2d8d3;
+  --ink-3: #9da8a0;
+  --ink-soft: #78847b;
+
+  --dock: #0b0f0d;
+  --dock-ink: #f6f4ef;
+  --dock-muted: rgba(246, 244, 239, 0.52);
+  --dock-active: #f6f4ef;
+  --dock-active-ink: #111614;
+
+  --mesh-1: #133128;
+  --mesh-2: #241f3d;
+  --mesh-3: #2e2915;
+  --mesh-4: #142738;
+
+  --tile-sky: linear-gradient(155deg, #163047 0%, #102438 100%);
+  --tile-sky-ink: #dbeeff;
+  --tile-sky-accent: #60a5fa;
+  --tile-mint: linear-gradient(155deg, #113529 0%, #0d291f 100%);
+  --tile-mint-ink: #d1fae5;
+  --tile-mint-accent: #34d399;
+  --tile-lemon: linear-gradient(155deg, #372d11 0%, #2a220c 100%);
+  --tile-lemon-ink: #fef3c7;
+  --tile-lemon-accent: #fbbf24;
+  --tile-coral: linear-gradient(155deg, #3c1e1e 0%, #2e1717 100%);
+  --tile-coral-ink: #ffe4e6;
+  --tile-coral-accent: #fb7185;
+  --tile-lavender: linear-gradient(155deg, #271f42 0%, #1f1936 100%);
+  --tile-lavender-ink: #ede9fe;
+  --tile-lavender-accent: #a78bfa;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Animated Mesh Gradient Backdrop (Corbel) ── */
+.lb-mesh {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg) 100%);
+}
+
+.lb-mesh::before,
+.lb-mesh::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(88px);
+  opacity: 0.78;
+  will-change: transform;
+}
+
+.lb-mesh::before {
+  width: 60vw;
+  height: 60vw;
+  top: -18vw;
+  left: -12vw;
+  background: radial-gradient(circle, var(--mesh-1) 0%, var(--mesh-4) 55%, transparent 72%);
+  animation: lbFloatA 22s ease-in-out infinite alternate;
+}
+
+.lb-mesh::after {
+  width: 58vw;
+  height: 58vw;
+  bottom: -20vw;
+  right: -12vw;
+  background: radial-gradient(circle, var(--mesh-2) 0%, var(--mesh-3) 55%, transparent 72%);
+  animation: lbFloatB 26s ease-in-out infinite alternate;
+}
+
+@keyframes lbFloatA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(7vw, 5vw, 0) scale(1.08); }
+}
+
+@keyframes lbFloatB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-6vw, -4vw, 0) scale(1.1); }
+}
+
+/* ── Glass Panel Primitive ── */
+.lb-glass {
+  background: var(--panel);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.lb-glass-strong {
+  background: var(--panel-strong);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ── Orbit Welcome Board 3D Ring ── */
+.orbit-scene {
+  perspective: 1100px;
+  perspective-origin: 50% 42%;
+}
+
+.orbit-ring {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: orbitSpin 36s linear infinite;
+}
+
+.orbit-scene:hover .orbit-ring {
+  animation-play-state: paused;
+}
+
+@keyframes orbitSpin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-360deg); }
+}
+
+@keyframes orbitSpinBadge {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.orbit-badge-spin {
+  animation: orbitSpinBadge 20s linear infinite;
+}
+
+@keyframes eqPulse {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar {
+  transform-origin: center bottom;
+  animation: eqPulse 1.15s ease-in-out infinite;
+}
+
+/* ── Subtle Scrollbars ── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Worksheet Print Styles ── */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .lb-mesh {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .lb-mesh::before,
+  .lb-mesh::after,
+  .orbit-ring,
+  .orbit-badge-spin,
+  .eq-bar {
+    animation: none !important;
+  }
+}
