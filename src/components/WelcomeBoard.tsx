@@ -21,10 +21,10 @@ import type {
 } from '@/src/types';
 
 const DRAGGABLE_3D_ITEMS = [
-  { id: 'abc', label: 'A·B·C', sub: 'Phonics', bg: 'linear-gradient(145deg,#fef08a,#f59e0b)', color: '#451a03', className: 'left-4 top-28 sm:left-8 lg:top-32', rotate: -8 },
-  { id: '123', label: '1·2·3', sub: 'Maths', bg: 'linear-gradient(145deg,#bfdbfe,#3b82f6)', color: '#ffffff', className: 'right-4 top-28 sm:right-8 lg:top-36', rotate: 7 },
-  { id: 'art', label: '🎨', sub: 'Art', bg: 'linear-gradient(145deg,#fbcfe8,#ec4899)', color: '#ffffff', className: 'left-6 bottom-20 sm:left-12 lg:bottom-24', rotate: 6 },
-  { id: 'sci', label: '🚀', sub: 'Space', bg: 'linear-gradient(145deg,#a7f3d0,#10b981)', color: '#064e3b', className: 'right-6 bottom-20 sm:right-12 lg:bottom-24', rotate: -7 },
+  { id: 'abc', label: 'A·B·C', sub: 'Phonics', bg: 'linear-gradient(145deg,#fef08a,#f59e0b)', color: '#451a03', rotate: -5 },
+  { id: '123', label: '1·2·3', sub: 'Maths', bg: 'linear-gradient(145deg,#bfdbfe,#3b82f6)', color: '#ffffff', rotate: 4 },
+  { id: 'art', label: '🎨', sub: 'Art', bg: 'linear-gradient(145deg,#fbcfe8,#ec4899)', color: '#ffffff', rotate: -3 },
+  { id: 'sci', label: '🚀', sub: 'Space', bg: 'linear-gradient(145deg,#a7f3d0,#10b981)', color: '#064e3b', rotate: 5 },
 ];
 
 export function WelcomeBoard({
@@ -195,51 +195,48 @@ export function WelcomeBoard({
           />
         </div>
 
-        {/* Real Draggable 3D Moveable Items floating along the outer corners */}
-        <div className="pointer-events-none absolute inset-0 z-20 hidden overflow-hidden md:block">
-          {DRAGGABLE_3D_ITEMS.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              drag
-              dragElastic={0.22}
-              dragMomentum={false}
-              initial={{ opacity: 0, scale: 0.8, rotate: item.rotate }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                y: [0, -8, 0],
-                rotate: [item.rotate, item.rotate + 3, item.rotate],
-              }}
-              transition={{
-                opacity: { duration: 0.5, delay: 0.15 * idx },
-                scale: { duration: 0.5, delay: 0.15 * idx },
-                y: { duration: 3.4 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { duration: 4.1 + idx * 0.35, repeat: Infinity, ease: 'easeInOut' },
-              }}
-              whileHover={{ scale: 1.12, rotate: 0 }}
-              whileDrag={{ scale: 1.18, cursor: 'grabbing', zIndex: 40 }}
-              style={{
-                background: item.bg,
-                color: item.color,
-                boxShadow: '0 18px 34px -12px rgba(0,0,0,0.28), inset 0 2px 2px rgba(255,255,255,0.65)',
-              }}
-              className={`pointer-events-auto absolute flex cursor-grab select-none flex-col items-center justify-center rounded-2xl border border-white/60 px-3.5 py-2.5 text-center ${item.className}`}
-              title="Drag me!"
-            >
-              <span className="text-lg font-extrabold leading-none tracking-tight">{item.label}</span>
-              <span className="mt-1 text-[10px] font-bold uppercase tracking-wider opacity-85">{item.sub}</span>
-            </motion.div>
-          ))}
-        </div>
+        {/* Real Draggable 3D Moveable Blocks Tray (zero overlap with Family cartoon characters!) */}
+        <div className="relative z-20 mx-auto flex max-w-4xl flex-col items-center gap-4 px-5 pb-8 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {DRAGGABLE_3D_ITEMS.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                drag
+                dragElastic={0.25}
+                dragSnapToOrigin
+                initial={{ opacity: 0, y: 12, rotate: item.rotate }}
+                animate={{
+                  opacity: 1,
+                  y: [0, -5, 0],
+                  rotate: [item.rotate, item.rotate + 2.5, item.rotate],
+                }}
+                transition={{
+                  opacity: { duration: 0.4, delay: 0.08 * idx },
+                  y: { duration: 3.2 + idx * 0.35, repeat: Infinity, ease: 'easeInOut' },
+                  rotate: { duration: 4.0 + idx * 0.3, repeat: Infinity, ease: 'easeInOut' },
+                }}
+                whileHover={{ scale: 1.1, rotate: 0 }}
+                whileDrag={{ scale: 1.16, cursor: 'grabbing', zIndex: 40 }}
+                style={{
+                  background: item.bg,
+                  color: item.color,
+                  boxShadow: '0 14px 28px -12px rgba(0,0,0,0.28), inset 0 2px 2px rgba(255,255,255,0.65)',
+                }}
+                className="flex min-w-[88px] cursor-grab select-none flex-col items-center justify-center rounded-2xl border border-white/70 px-4 py-2.5 text-center"
+                title="Drag & bounce me!"
+              >
+                <span className="text-base font-extrabold leading-none tracking-tight sm:text-lg">{item.label}</span>
+                <span className="mt-1 text-[10px] font-bold uppercase tracking-wider opacity-85">{item.sub}</span>
+              </motion.div>
+            ))}
+          </div>
 
-        {/* Gentle Scroll Cue into the 3D Stages Below */}
-        <div className="relative z-20 -mt-12 flex justify-center pb-6">
           <button
             type="button"
             onClick={() => scrollToSection('lb-welcome-showcase')}
-            className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/95 px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
+            className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
           >
-            <span>Drag &amp; explore 3D worlds below</span>
+            <span>Drag blocks or scroll to explore 3D worlds</span>
             <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
           </button>
         </div>

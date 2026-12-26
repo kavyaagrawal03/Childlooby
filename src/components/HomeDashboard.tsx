@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -40,6 +40,15 @@ export function HomeDashboard({
   onOpenExperience?: (mode: 'orbit' | 'showcase' | 'sculpture' | 'welcome') => void;
 }) {
   const [qotdMsg, setQotdMsg] = useState('');
+  const [isMobileHero, setIsMobileHero] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false,
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobileHero(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
   const qotd = QUESTIONS_OF_THE_DAY[dayOfYear % QUESTIONS_OF_THE_DAY.length];
   const qotdDone = state.questionOfDayDate === todayKey();
@@ -129,14 +138,9 @@ export function HomeDashboard({
       >
         {/* Smiling animated Family cartoon characters on left & right edges */}
         <FamilyArtBackdrop
-          scale={0.68}
+          scale={isMobileHero ? 0.42 : 0.68}
           topOffset={10}
-          className="hidden opacity-95 sm:block"
-        />
-        <FamilyArtBackdrop
-          scale={0.42}
-          topOffset={10}
-          className="opacity-30 sm:hidden"
+          className={isMobileHero ? 'opacity-30' : 'opacity-95'}
         />
 
         {/* Soft center white halo so text, buttons & portrait stay ultra-crisp */}

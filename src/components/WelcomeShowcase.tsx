@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import {
 import familyArt from '@/src/sections/navigation-and-wallet-hero/source-art.json';
 import { LittleBloomMark } from '@/src/components/LittleBloomLogo';
 import { ASSETS, getHeroCharacterSrc } from '@/src/lib/assets';
+import { sanitizeAndScopeSvg } from '@/src/lib/sanitizeSvg';
 import type { AcademySubject, GenderOption, Language, NavTab } from '@/src/types';
 
 const WELCOME_COLORS = [
@@ -47,16 +48,6 @@ const RING_CARDS: RingCardDef[] = [
   { id: 'library', label: 'Stories', sub: 'EN & HI books', angle: 270, yOffset: -16, accent: '#c084fc', img: ASSETS.orbitCardReading, action: 'library' },
   { id: 'avatar', label: '3D Avatar', sub: 'Dress up!', angle: 315, yOffset: 32, accent: '#fbbf24', action: 'avatar' },
 ];
-
-// Sanitize static bundled SVG before rendering.
-function sanitizeStaticSvg(rawSvg: string): string {
-  if (typeof rawSvg !== 'string') return '';
-  return rawSvg
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
-}
 
 const WELCOME_ANIM_CSS = `
 @keyframes lb-w-eq{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
@@ -139,7 +130,9 @@ export function WelcomeShowcase({
 
   const isBoy = gender === 'boy';
   const heroSrc = getHeroCharacterSrc(gender);
-  const safeBgSvg = useMemo(() => sanitizeStaticSvg(familyArt.svg), []);
+  const uid = useId();
+  const safeBgSvg = useMemo(() => sanitizeAndScopeSvg(familyArt.svg, `ws-bg-${uid}`), [uid]);
+  const sealPathId = `lb-seal-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   // Gentle floating animation on the background Family vector stickers.
   useEffect(() => {
@@ -417,10 +410,10 @@ export function WelcomeShowcase({
         <div className="pointer-events-none absolute right-8 top-4 hidden h-24 w-24 lg:block">
           <svg className="lb-w-badge-spin h-full w-full" viewBox="0 0 96 96">
             <defs>
-              <path id="lb-seal-path" d="M48 48m-37 0a37 37 0 1 1 74 0a37 37 0 1 1 -74 0" />
+              <path id={sealPathId} d="M48 48m-37 0a37 37 0 1 1 74 0a37 37 0 1 1 -74 0" />
             </defs>
             <text fill="#262626" fontSize="8.2" fontWeight="700" letterSpacing="0.18em">
-              <textPath href="#lb-seal-path" startOffset="0" textLength="228">
+              <textPath href={`#${sealPathId}`} startOffset="0" textLength="228">
                 PLAY • DISCOVER • LEARN • GROW •
               </textPath>
             </text>

@@ -3,7 +3,6 @@
   background: #ffffff;
   color: #343433;
   font-family: "Plus Jakarta Sans", Inter, Arial, sans-serif;
-  min-height: 100svh;
   position: relative;
   overflow-x: clip;
   display: flex;
@@ -193,8 +192,8 @@
 
   #join {
     flex: 1;
-    padding: 96px 20px 104px;
-    min-height: 554px;
+    padding: 76px 20px 64px;
+    min-height: 490px;
     position: relative;
     overflow: hidden;
     display: flex;

@@ -1,18 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import familyArt from '@/src/sections/navigation-and-wallet-hero/source-art.json';
-
-function sanitizeStaticSvg(rawSvg: string): string {
-  if (typeof rawSvg !== 'string') return '';
-  return rawSvg
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
-}
+import { sanitizeAndScopeSvg } from '@/src/lib/sanitizeSvg';
 
 /**
- * Renders the sanitized Family vector character artwork with gentle bobbing motion.
- * Used cleanly across both the Welcome Hero and the Home Dashboard hero card.
+ * Renders the sanitized, ID-scoped Family vector character artwork with gentle bobbing motion.
+ * Safe to mount multiple times across the app without SVG clip/filter ID collisions.
  */
 export function FamilyArtBackdrop({
   className = '',
@@ -24,7 +16,8 @@ export function FamilyArtBackdrop({
   topOffset?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const safeSvg = useMemo(() => sanitizeStaticSvg(familyArt.svg), []);
+  const uid = useId();
+  const safeSvg = useMemo(() => sanitizeAndScopeSvg(familyArt.svg, `fam-bg-${uid}`), [uid]);
 
   useEffect(() => {
     const el = ref.current;

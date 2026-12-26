@@ -1,23 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Gamepad2, Globe, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import art from './source-art.json';
 import { LittleBloomMark } from '@/src/components/LittleBloomLogo';
+import { sanitizeAndScopeSvg } from '@/src/lib/sanitizeSvg';
 import './source-colors.css';
 import './platform.css';
 
-// Sanitize static bundled SVG before rendering so only safe vector markup appears.
-function buildSafeSvg(rawSvg) {
-  if (typeof rawSvg !== 'string') return '';
-  return rawSvg
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
-}
-
 function Artwork() {
   const ref = useRef(null);
-  const safeSvg = useMemo(() => buildSafeSvg(art.svg), []);
+  const uid = useId();
+  const safeSvg = useMemo(() => sanitizeAndScopeSvg(art.svg, `fam-hero-${uid}`), [uid]);
 
   useEffect(() => {
     const el = ref.current;
