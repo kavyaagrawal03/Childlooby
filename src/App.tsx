@@ -27,6 +27,9 @@ import { AvatarStudio } from '@/src/components/AvatarStudio';
 import { SafetyAcademy } from '@/src/components/SafetyAcademy';
 import Login03 from '@/src/components/ui/login-03';
 import { OrbitHero } from '@/src/components/ui/orbit-cards-hero';
+import { WelcomeShowcase } from '@/src/components/WelcomeShowcase';
+import SculptureHero from '@/src/components/ui/liquid-sculpture-hero';
+import { ASSETS } from '@/src/lib/assets';
 import type {
   AcademySubject,
   AssessmentPack,
@@ -58,7 +61,7 @@ function addBadge(badges: string[], badgeId: string): string[] {
 export default function App() {
   const [state, setState] = useState<LittleBloomState>(() => createInitialState());
   const [hydrated, setHydrated] = useState(false);
-  const [screen, setScreen] = useState<'welcome' | 'login' | 'orbit' | 'app'>('welcome');
+  const [screen, setScreen] = useState<'welcome' | 'login' | 'orbit' | 'showcase' | 'sculpture' | 'app'>('welcome');
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [academySubject, setAcademySubject] = useState<AcademySubject>('english');
 
@@ -502,6 +505,7 @@ export default function App() {
             setScreen('app');
           }}
           onOpenParentSignIn={() => setScreen('login')}
+          onOpenExperience={(mode) => setScreen(mode)}
         />
       )}
 
@@ -539,16 +543,77 @@ export default function App() {
             }}
             onOpenParentSignIn={() => setScreen('login')}
           />
-          <button
-            type="button"
-            onClick={() => {
+          <ExperienceSwitcherBar current="orbit" onSelect={setScreen} />
+        </div>
+      )}
+
+      {screen === 'showcase' && (
+        <div className="relative min-h-screen bg-[#ffffff]">
+          <WelcomeShowcase
+            childName={state.profile.name}
+            onChangeName={(name) => handleUpdateProfile({ name })}
+            gender={state.profile.gender ?? 'girl'}
+            onChangeGender={handleChangeGender}
+            favoriteColor={state.profile.favoriteColor || '#a78bfa'}
+            onChangeFavoriteColor={(favoriteColor) => handleUpdateProfile({ favoriteColor })}
+            language={state.profile.language}
+            onToggleLanguage={() =>
+              handleUpdateProfile({ language: state.profile.language === 'en' ? 'hi' : 'en' })
+            }
+            onStartOnboarding={() => setScreen('welcome')}
+            onStartPlaying={() => {
+              setActiveTab('games');
+              setScreen('app');
+            }}
+            onEnterDashboard={() => {
               setActiveTab('home');
               setScreen('app');
             }}
-            className="fixed bottom-5 right-5 z-50 inline-flex h-11 items-center gap-2 rounded-full bg-[#171717] px-5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#2c2c2b]"
-          >
-            Back to Dashboard
-          </button>
+            onJumpToTab={(tab) => {
+              setActiveTab(tab);
+              setScreen('app');
+            }}
+            onJumpToSubject={(subj) => {
+              setAcademySubject(subj);
+              setActiveTab('academy');
+              setScreen('app');
+            }}
+            onOpenParentSignIn={() => setScreen('login')}
+          />
+          <ExperienceSwitcherBar current="showcase" onSelect={setScreen} />
+        </div>
+      )}
+
+      {screen === 'sculpture' && (
+        <div className="relative min-h-screen bg-[#fbfaf7]">
+          <SculptureHero
+            src={ASSETS.welcomeHeroKid}
+            imageAlt="LittleBloom liquid particle explorer illustration"
+            eyebrow={`${state.profile.currentClass || state.profile.className} · Interactive Particle Canvas`}
+            headline={`Hello, ${state.profile.name || 'Friend'}.\nBrush the magic.`}
+            headlineAccent="Brush the magic."
+            body="Drag your finger or mouse across the artwork to swirl it into flowing liquid particles, then watch it gently come back together."
+            languageLabel={state.profile.language === 'en' ? 'हिं' : 'EN'}
+            onToggleLanguage={() =>
+              handleUpdateProfile({ language: state.profile.language === 'en' ? 'hi' : 'en' })
+            }
+            primaryCta={{
+              label: 'Open Dashboard',
+              onClick: () => {
+                setActiveTab('home');
+                setScreen('app');
+              },
+            }}
+            secondaryCta={{
+              label: 'Start Setup',
+              onClick: () => setScreen('welcome'),
+            }}
+            parentCta={{
+              label: 'Parent Hub',
+              onClick: () => setScreen('login'),
+            }}
+          />
+          <ExperienceSwitcherBar current="sculpture" onSelect={setScreen} />
         </div>
       )}
 
@@ -581,6 +646,7 @@ export default function App() {
               onAnswerQotd={handleAnswerQotd}
               onChangeGender={handleChangeGender}
               onOpenOrbitView={() => setScreen('orbit')}
+              onOpenExperience={(mode) => setScreen(mode)}
             />
           )}
 
@@ -702,3 +768,45 @@ export default function App() {
     </MotionConfig>
   );
 }
+
+function ExperienceSwitcherBar({
+  current,
+  onSelect,
+}: {
+  current: 'orbit' | 'showcase' | 'sculpture';
+  onSelect: (screen: 'welcome' | 'orbit' | 'showcase' | 'sculpture' | 'app') => void;
+}) {
+  const items: { id: 'welcome' | 'orbit' | 'showcase' | 'sculpture' | 'app'; label: string }[] = [
+    { id: 'welcome', label: 'Welcome' },
+    { id: 'orbit', label: '3D Orbit' },
+    { id: 'showcase', label: '3D Showcase' },
+    { id: 'sculpture', label: 'Liquid Magic' },
+    { id: 'app', label: 'Dashboard' },
+  ];
+
+  return (
+    <div className="fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-black/10 bg-white/92 p-1.5 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)] backdrop-blur-md">
+      {items.map((item) => {
+        const active = item.id === current;
+        const isDash = item.id === 'app';
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelect(item.id)}
+            className={`whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              active
+                ? 'bg-[#171717] text-white'
+                : isDash
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'text-[#4f4e4b] hover:bg-black/[0.05] hover:text-[#171717]'
+            }`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+

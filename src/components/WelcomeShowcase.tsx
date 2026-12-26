@@ -99,6 +99,7 @@ export interface WelcomeShowcaseProps {
   onJumpToTab: (tab: NavTab) => void;
   onJumpToSubject: (subject: AcademySubject) => void;
   onOpenParentSignIn?: () => void;
+  embedded?: boolean;
 }
 
 export function WelcomeShowcase({
@@ -116,6 +117,7 @@ export function WelcomeShowcase({
   onJumpToTab,
   onJumpToSubject,
   onOpenParentSignIn,
+  embedded = false,
 }: WelcomeShowcaseProps) {
   const [menu, setMenu] = useState<'worlds' | 'parents' | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -234,13 +236,13 @@ export function WelcomeShowcase({
   };
 
   return (
-    <div className="relative min-h-svh w-full overflow-x-clip bg-[#fbfaf7] text-[#141414]">
+    <div className={`relative w-full overflow-x-clip bg-[#fbfaf7] text-[#141414] ${embedded ? 'py-10' : 'min-h-svh'}`}>
       <style>{WELCOME_ANIM_CSS}</style>
 
       {/* Soft Personalized Favourite-Colour Aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 opacity-45 transition-all duration-700"
+        className={`pointer-events-none inset-0 z-0 opacity-45 transition-all duration-700 ${embedded ? 'absolute' : 'fixed'}`}
         style={{
           background: `radial-gradient(52% 48% at 50% 42%, ${favoriteColor}2a 0%, transparent 72%), radial-gradient(40% 35% at 12% 84%, ${isBoy ? '#6ee7b738' : '#c4b5fd38'} 0%, transparent 70%), radial-gradient(38% 36% at 88% 18%, #fde68a30 0%, transparent 72%)`,
         }}
@@ -255,6 +257,7 @@ export function WelcomeShowcase({
       />
 
       {/* Top Navigation Bar (Family-inspired crisp rounded nav) */}
+      {!embedded && (
       <header className="relative z-30 mx-auto flex h-20 max-w-6xl items-center justify-between px-5 sm:px-8">
         <button
           type="button"
@@ -402,6 +405,7 @@ export function WelcomeShowcase({
           </button>
         </div>
       </header>
+      )}
 
       {/* Main Interactive 3D Hero Stage */}
       <main

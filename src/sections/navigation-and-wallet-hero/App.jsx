@@ -53,6 +53,7 @@ export default function NavigationAndWalletHero({
   onEnterDashboard,
   onStartPlaying,
   onOpenParentSignIn,
+  onOpenExperience,
 }) {
   const [modal, setModal] = useState(null);
   const [menu, setMenu] = useState(null);
@@ -111,6 +112,55 @@ export default function NavigationAndWalletHero({
                       <p>Maths Race, Safari, Safety &amp; more.</p>
                     </div>
                   </button>
+                  {onOpenExperience && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenu(null);
+                          onOpenExperience('orbit');
+                        }}
+                      >
+                        <span className="menu-icon" style={{ background: '#fef3c7', color: '#d97706' }}>
+                          <Star size={18} />
+                        </span>
+                        <div>
+                          <strong>3D Orbit Ring</strong>
+                          <p>Spinning glass cards around your character.</p>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenu(null);
+                          onOpenExperience('showcase');
+                        }}
+                      >
+                        <span className="menu-icon" style={{ background: '#e0f2fe', color: '#0284c7' }}>
+                          <Globe size={18} />
+                        </span>
+                        <div>
+                          <strong>3D Drag Showcase</strong>
+                          <p>Tilt &amp; spin your interactive 3D world.</p>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenu(null);
+                          onOpenExperience('sculpture');
+                        }}
+                      >
+                        <span className="menu-icon" style={{ background: '#fce7f3', color: '#db2777' }}>
+                          <Sparkles size={18} />
+                        </span>
+                        <div>
+                          <strong>Liquid Particle Magic</strong>
+                          <p>Brush the picture into flowing particles.</p>
+                        </div>
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 

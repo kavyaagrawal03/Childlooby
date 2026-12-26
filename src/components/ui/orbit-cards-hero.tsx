@@ -101,6 +101,7 @@ export interface OrbitHeroProps {
   onEnterDashboard: () => void;
   onOpenParentSignIn?: () => void;
   ringSeconds?: number;
+  embedded?: boolean;
 }
 
 const WELCOME_COLORS = [
@@ -125,6 +126,7 @@ export function OrbitHero({
   onEnterDashboard,
   onOpenParentSignIn,
   ringSeconds = 46,
+  embedded = false,
 }: OrbitHeroProps) {
   const desktopRootRef = useRef<HTMLDivElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
@@ -213,9 +215,10 @@ export function OrbitHero({
   const pathDim = 2 * (HERO_RADIUS + 3);
 
   return (
-    <div className="min-h-svh w-full bg-[#fbfaf7] text-[#141414]">
+    <div className={`w-full bg-[#fbfaf7] text-[#141414] ${embedded ? '' : 'min-h-svh'}`}>
       {/* Mobile & Tablet Clean Editorial Hero (< 1024px) */}
-      <div className="flex min-h-svh flex-col px-5 pb-10 pt-5 lg:hidden">
+      <div className={`flex flex-col px-5 pb-10 pt-5 lg:hidden ${embedded ? '' : 'min-h-svh'}`}>
+        {!embedded && (
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <LittleBloomMark size={30} />
@@ -239,6 +242,7 @@ export function OrbitHero({
             </button>
           </div>
         </header>
+        )}
 
         <div className="mt-8 text-center">
           <h1 className="font-display text-[44px] font-medium leading-[1.02] tracking-tight text-[#121212]">
@@ -362,6 +366,8 @@ export function OrbitHero({
         <section ref={desktopRootRef} className="lb-oh">
           <div className="lb-oh-stage">
             {/* Top Bar */}
+            {!embedded && (
+            <>
             <button
               type="button"
               onClick={onEnterDashboard}
@@ -436,6 +442,8 @@ export function OrbitHero({
               <span>Open App</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
+            </>
+            )}
 
             {/* Giant Editorial Serif Headline */}
             <h1

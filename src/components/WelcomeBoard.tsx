@@ -1,16 +1,39 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import { ArrowDown, ArrowRight, Play, ShieldCheck, Sparkles } from 'lucide-react';
 import NavigationAndWalletHero from '@/src/sections/navigation-and-wallet-hero/App.jsx';
 import '@/src/sections/navigation-and-wallet-hero/style.css';
 import { SplitOnboardingPage } from '@/src/components/SplitOnboardingPage';
+import { WelcomeShowcase } from '@/src/components/WelcomeShowcase';
+import { OrbitHero } from '@/src/components/ui/orbit-cards-hero';
+import SculptureHero from '@/src/components/ui/liquid-sculpture-hero';
+import { ASSETS } from '@/src/lib/assets';
 import { speakText } from '@/src/lib/audio';
 import { hashPin, sanitizeText } from '@/src/lib/security';
-import type { AcademySubject, ChildProfile, ClassLevel, GenderOption, Language, LearningLevel, NavTab } from '@/src/types';
+import type {
+  AcademySubject,
+  ChildProfile,
+  ClassLevel,
+  GenderOption,
+  Language,
+  LearningLevel,
+  NavTab,
+} from '@/src/types';
+
+const DRAGGABLE_3D_ITEMS = [
+  { id: 'abc', label: 'A·B·C', sub: 'Phonics', bg: 'linear-gradient(145deg,#fef08a,#f59e0b)', color: '#451a03', className: 'left-4 top-28 sm:left-8 lg:top-32', rotate: -8 },
+  { id: '123', label: '1·2·3', sub: 'Maths', bg: 'linear-gradient(145deg,#bfdbfe,#3b82f6)', color: '#ffffff', className: 'right-4 top-28 sm:right-8 lg:top-36', rotate: 7 },
+  { id: 'art', label: '🎨', sub: 'Art', bg: 'linear-gradient(145deg,#fbcfe8,#ec4899)', color: '#ffffff', className: 'left-6 bottom-20 sm:left-12 lg:bottom-24', rotate: 6 },
+  { id: 'sci', label: '🚀', sub: 'Space', bg: 'linear-gradient(145deg,#a7f3d0,#10b981)', color: '#064e3b', className: 'right-6 bottom-20 sm:right-12 lg:bottom-24', rotate: -7 },
+];
 
 export function WelcomeBoard({
   initialProfile,
   onComplete,
   onPreview,
   onStartPlaying,
+  onJumpToTab,
+  onJumpToSubject,
   onChangeGender,
   onChangeProfileQuick,
   onOpenParentSignIn,
@@ -24,6 +47,7 @@ export function WelcomeBoard({
   onChangeGender?: (gender: GenderOption) => void;
   onChangeProfileQuick?: (partial: Partial<ChildProfile>) => void;
   onOpenParentSignIn?: () => void;
+  onOpenExperience?: (mode: 'orbit' | 'showcase' | 'sculpture') => void;
 }) {
   const [view, setView] = useState<'welcome' | 'setup'>('welcome');
   const [name, setName] = useState(initialProfile.name || '');
@@ -51,6 +75,30 @@ export function WelcomeBoard({
   const handleSelectGender = (next: GenderOption) => {
     setGender(next);
     onChangeGender?.(next);
+  };
+
+  const handleQuickName = (v: string) => {
+    const safe = v.slice(0, 32);
+    setName(safe);
+    onChangeProfileQuick?.({ name: sanitizeText(safe, 32, 'Aarav') });
+  };
+
+  const handleQuickColor = (col: string) => {
+    setFavoriteColor(col);
+    onChangeProfileQuick?.({ favoriteColor: col });
+  };
+
+  const handleToggleLanguage = () => {
+    const next: Language = language === 'en' ? 'hi' : 'en';
+    setLanguage(next);
+    onChangeProfileQuick?.({ language: next });
+  };
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handleFinish = async () => {
@@ -95,11 +143,7 @@ export function WelcomeBoard({
     return (
       <SplitOnboardingPage
         name={name}
-        onChangeName={(v) => {
-          const safe = v.slice(0, 32);
-          setName(safe);
-          onChangeProfileQuick?.({ name: sanitizeText(safe, 32, 'Aarav') });
-        }}
+        onChangeName={handleQuickName}
         age={age}
         onChangeAge={setAge}
         currentClass={currentClass}
@@ -107,10 +151,7 @@ export function WelcomeBoard({
         gender={gender}
         onChangeGender={handleSelectGender}
         favoriteColor={favoriteColor}
-        onChangeFavoriteColor={(col) => {
-          setFavoriteColor(col);
-          onChangeProfileQuick?.({ favoriteColor: col });
-        }}
+        onChangeFavoriteColor={handleQuickColor}
         language={language}
         languagePreference={languagePreference}
         onChangeLanguagePref={(pref) => {
@@ -135,15 +176,245 @@ export function WelcomeBoard({
   }
 
   return (
-    <div className="navigation-and-wallet-hero-root">
-      <NavigationAndWalletHero
-        language={language}
-        onToggleLanguage={() => setLanguage((l) => (l === 'en' ? 'hi' : 'en'))}
-        onGetStarted={() => setView('setup')}
-        onEnterDashboard={onPreview}
-        onStartPlaying={() => (onStartPlaying ? onStartPlaying() : onPreview())}
-        onOpenParentSignIn={onOpenParentSignIn}
-      />
+    <div className="min-h-screen w-full overflow-x-clip bg-white">
+      {/* 1. EXACT FAMILY HERO (Pure White, Cartoon Characters, Animated Get Started) + Draggable 3D Stickers */}
+      <div className="relative bg-white">
+        <div className="navigation-and-wallet-hero-root">
+          <NavigationAndWalletHero
+            language={language}
+            onToggleLanguage={handleToggleLanguage}
+            onGetStarted={() => setView('setup')}
+            onEnterDashboard={onPreview}
+            onStartPlaying={() => (onStartPlaying ? onStartPlaying() : onPreview())}
+            onOpenParentSignIn={onOpenParentSignIn}
+            onOpenExperience={(mode: 'orbit' | 'showcase' | 'sculpture') => {
+              if (mode === 'showcase') scrollToSection('lb-welcome-showcase');
+              else if (mode === 'orbit') scrollToSection('lb-welcome-orbit');
+              else scrollToSection('lb-welcome-liquid');
+            }}
+          />
+        </div>
+
+        {/* Real Draggable 3D Moveable Items floating along the outer corners */}
+        <div className="pointer-events-none absolute inset-0 z-20 hidden overflow-hidden md:block">
+          {DRAGGABLE_3D_ITEMS.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              drag
+              dragElastic={0.22}
+              dragMomentum={false}
+              initial={{ opacity: 0, scale: 0.8, rotate: item.rotate }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+                y: [0, -8, 0],
+                rotate: [item.rotate, item.rotate + 3, item.rotate],
+              }}
+              transition={{
+                opacity: { duration: 0.5, delay: 0.15 * idx },
+                scale: { duration: 0.5, delay: 0.15 * idx },
+                y: { duration: 3.4 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 4.1 + idx * 0.35, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              whileHover={{ scale: 1.12, rotate: 0 }}
+              whileDrag={{ scale: 1.18, cursor: 'grabbing', zIndex: 40 }}
+              style={{
+                background: item.bg,
+                color: item.color,
+                boxShadow: '0 18px 34px -12px rgba(0,0,0,0.28), inset 0 2px 2px rgba(255,255,255,0.65)',
+              }}
+              className={`pointer-events-auto absolute flex cursor-grab select-none flex-col items-center justify-center rounded-2xl border border-white/60 px-3.5 py-2.5 text-center ${item.className}`}
+              title="Drag me!"
+            >
+              <span className="text-lg font-extrabold leading-none tracking-tight">{item.label}</span>
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-wider opacity-85">{item.sub}</span>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Gentle Scroll Cue into the 3D Stages Below */}
+        <div className="relative z-20 -mt-12 flex justify-center pb-6">
+          <button
+            type="button"
+            onClick={() => scrollToSection('lb-welcome-showcase')}
+            className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/95 px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
+          >
+            <span>Drag &amp; explore 3D worlds below</span>
+            <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
+          </button>
+        </div>
+      </div>
+
+      {/* 2. INTERACTIVE 3D DRAG & TILT SHOWCASE (Live Name, Boy/Girl Switcher, Favourite Colour & Spinning Ring) */}
+      <section id="lb-welcome-showcase" className="scroll-mt-4 border-t border-black/[0.06] bg-[#fbfaf7]">
+        <WelcomeShowcase
+          embedded
+          childName={name}
+          onChangeName={handleQuickName}
+          gender={gender}
+          onChangeGender={handleSelectGender}
+          favoriteColor={favoriteColor}
+          onChangeFavoriteColor={handleQuickColor}
+          language={language}
+          onToggleLanguage={handleToggleLanguage}
+          onStartOnboarding={() => setView('setup')}
+          onStartPlaying={() => (onStartPlaying ? onStartPlaying() : onPreview())}
+          onEnterDashboard={onPreview}
+          onJumpToTab={(tab) => (onJumpToTab ? onJumpToTab(tab) : onPreview())}
+          onJumpToSubject={(subj) => (onJumpToSubject ? onJumpToSubject(subj) : onPreview())}
+          onOpenParentSignIn={onOpenParentSignIn}
+        />
+      </section>
+
+      {/* 3. 3D CURVED CYLINDRICAL ORBIT RING */}
+      <section id="lb-welcome-orbit" className="scroll-mt-4 border-t border-black/[0.06] bg-[#fbfaf7]">
+        <OrbitHero
+          embedded
+          childName={name}
+          onChangeName={handleQuickName}
+          favoriteColor={favoriteColor}
+          onChangeFavoriteColor={handleQuickColor}
+          gender={gender}
+          onChangeGender={handleSelectGender}
+          language={language}
+          onToggleLanguage={handleToggleLanguage}
+          onStartOnboarding={() => setView('setup')}
+          onEnterDashboard={onPreview}
+          onOpenParentSignIn={onOpenParentSignIn}
+        />
+      </section>
+
+      {/* 4. WEBGL2 LIQUID PARTICLE MAGIC CANVAS */}
+      <section id="lb-welcome-liquid" className="scroll-mt-4 border-t border-black/[0.06] bg-[#fbfaf7]">
+        <SculptureHero
+          embedded
+          height="90svh"
+          src={ASSETS.welcomeHeroKid}
+          imageAlt="LittleBloom liquid particle explorer illustration"
+          eyebrow={`${currentClass} · Interactive Particle Magic`}
+          headline={`Hello, ${name || 'Friend'}.\nBrush the magic.`}
+          headlineAccent="Brush the magic."
+          body="Swipe or drag across the artwork to turn it into flowing liquid particles, then watch it come smoothly back together."
+          primaryCta={{
+            label: 'Get Started',
+            onClick: () => setView('setup'),
+          }}
+          secondaryCta={{
+            label: 'Open Dashboard',
+            onClick: onPreview,
+          }}
+        />
+      </section>
+
+      {/* 5. BOY & GIRL TOGETHER + FINAL CALL TO ACTION */}
+      <section className="relative overflow-hidden border-t border-black/[0.06] bg-white px-5 py-16 sm:px-8 sm:py-20">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            background: `radial-gradient(circle at 22% 50%, ${favoriteColor}22, transparent 40%), radial-gradient(circle at 78% 50%, rgba(16,185,129,0.16), transparent 40%)`,
+          }}
+        />
+
+        <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-2">
+          {/* Draggable 3D Boy & Girl Together */}
+          <div className="relative flex min-h-[300px] items-center justify-center sm:min-h-[340px]">
+            <motion.button
+              type="button"
+              drag
+              dragConstraints={{ left: -40, right: 40, top: -30, bottom: 30 }}
+              whileHover={{ scale: 1.05, y: -6 }}
+              whileDrag={{ scale: 1.09, cursor: 'grabbing' }}
+              onClick={() => handleSelectGender('girl')}
+              animate={{ y: [0, -8, 0] }}
+              transition={{ y: { duration: 4.2, repeat: Infinity, ease: 'easeInOut' } }}
+              className={`relative -mr-6 h-52 w-44 cursor-grab overflow-hidden rounded-[28px] border-4 bg-[#fbfaf7] shadow-2xl transition sm:h-64 sm:w-52 ${
+                gender === 'girl' ? 'z-20 border-[#55447c] scale-105' : 'z-10 border-white opacity-95'
+              }`}
+              title="Tap to choose Girl · Drag to move!"
+            >
+              <img
+                src={ASSETS.heroGirlStudent}
+                alt="Girl student character"
+                draggable={false}
+                className="h-full w-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+              <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#171717]/85 px-3 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+                Girl
+              </span>
+            </motion.button>
+
+            <motion.button
+              type="button"
+              drag
+              dragConstraints={{ left: -40, right: 40, top: -30, bottom: 30 }}
+              whileHover={{ scale: 1.05, y: -6 }}
+              whileDrag={{ scale: 1.09, cursor: 'grabbing' }}
+              onClick={() => handleSelectGender('boy')}
+              animate={{ y: [0, 8, 0] }}
+              transition={{ y: { duration: 4.6, repeat: Infinity, ease: 'easeInOut' } }}
+              className={`relative -ml-6 mt-8 h-52 w-44 cursor-grab overflow-hidden rounded-[28px] border-4 bg-[#fbfaf7] shadow-2xl transition sm:h-64 sm:w-52 ${
+                gender === 'boy' ? 'z-20 border-emerald-600 scale-105' : 'z-10 border-white opacity-95'
+              }`}
+              title="Tap to choose Boy · Drag to move!"
+            >
+              <img
+                src={ASSETS.heroBoyStudent}
+                alt="Boy student character"
+                draggable={false}
+                className="h-full w-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+              <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700/90 px-3 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+                Boy
+              </span>
+            </motion.button>
+          </div>
+
+          {/* Right Summary & Actions */}
+          <div className="text-center lg:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f6f4f0] px-3.5 py-1 text-xs font-bold text-[#2c2c2b]">
+              <Sparkles className="h-3.5 w-3.5" style={{ color: favoriteColor }} />
+              UKG to Class 3 · Equal for Everyone
+            </span>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-0.04em] text-[#171717] sm:text-5xl">
+              Meet your buddy &amp; start playing.
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#525252] sm:text-base lg:mx-0">
+              Drag Boy or Girl above, tap to pick who joins your dashboard, or jump into our full 50/50 setup screen to personalize your name, colour, class, pet, and secure Parent PIN.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <button
+                type="button"
+                onClick={() => setView('setup')}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-[#171717] px-7 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#2c2c2b]"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => (onStartPlaying ? onStartPlaying() : onPreview())}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-[#f6f4f0] px-6 text-sm font-semibold text-[#171717] transition hover:-translate-y-0.5 hover:bg-[#ece9e2]"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span>Start Playing</span>
+              </button>
+              {onOpenParentSignIn && (
+                <button
+                  type="button"
+                  onClick={onOpenParentSignIn}
+                  className="inline-flex h-12 items-center gap-1.5 rounded-full border border-black/10 bg-white px-5 text-sm font-semibold text-[#2c2c2b] transition hover:bg-[#fbfaf7]"
+                >
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <span>Parent PIN</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

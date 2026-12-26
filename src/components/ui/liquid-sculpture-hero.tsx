@@ -1015,6 +1015,7 @@ export interface SculptureHeroProps {
   className?: string;
   onToggleLanguage?: () => void;
   languageLabel?: string;
+  embedded?: boolean;
 }
 
 function renderHeadline(text: string, accent: string) {
@@ -1068,6 +1069,7 @@ export default function SculptureHero({
   className = '',
   onToggleLanguage,
   languageLabel = 'EN / हिं',
+  embedded = false,
 }: SculptureHeroProps) {
   const rootRef = React.useRef<HTMLElement>(null);
   const stageRef = React.useRef<HTMLDivElement>(null);
@@ -1270,6 +1272,7 @@ export default function SculptureHero({
       <span className="sr-only">{imageAlt}</span>
 
       {/* Top Navigation */}
+      {!embedded && (
       <nav ref={navRef} className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 md:px-10">
         <div className="flex items-center gap-2.5">
           <LittleBloomMark size={40} />
@@ -1297,6 +1300,7 @@ export default function SculptureHero({
           )}
         </div>
       </nav>
+      )}
 
       {/* Interactive Hint Cue */}
       {interactive && !touched && (

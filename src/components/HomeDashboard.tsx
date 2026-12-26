@@ -29,6 +29,7 @@ export function HomeDashboard({
   onAnswerQotd,
   onChangeGender,
   onOpenOrbitView,
+  onOpenExperience,
 }: {
   state: LittleBloomState;
   onNavigate: (tab: NavTab) => void;
@@ -36,6 +37,7 @@ export function HomeDashboard({
   onAnswerQotd?: (date: string) => void;
   onChangeGender?: (gender: GenderOption) => void;
   onOpenOrbitView?: () => void;
+  onOpenExperience?: (mode: 'orbit' | 'showcase' | 'sculpture' | 'welcome') => void;
 }) {
   const [qotdMsg, setQotdMsg] = useState('');
   const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
@@ -212,7 +214,7 @@ export function HomeDashboard({
             {t(lang, 'tagline')} Explore lessons, play 50+ educational games, and grow with {mascotObj.name}.
           </p>
 
-          <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => onOpenAcademySubject('english')}
@@ -229,17 +231,40 @@ export function HomeDashboard({
               <Sparkles className="h-3.5 w-3.5" style={{ color: favColor }} />
               <span>Play 50+ Games</span>
             </button>
-            {onOpenOrbitView && (
+          </div>
+
+          {(onOpenExperience || onOpenOrbitView) && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#525252]">
               <button
                 type="button"
-                onClick={onOpenOrbitView}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/10 bg-white px-4 text-xs font-bold text-[#171717] transition hover:-translate-y-0.5 hover:bg-[#fbfaf7]"
+                onClick={() => (onOpenExperience ? onOpenExperience('orbit') : onOpenOrbitView?.())}
+                className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-1 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
               >
-                <Sprout className="h-3.5 w-3.5 text-emerald-600" />
-                <span>3D Orbit View</span>
+                <Sprout className="h-3 w-3 text-emerald-600" />
+                3D Orbit
               </button>
-            )}
-          </div>
+              {onOpenExperience && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onOpenExperience('showcase')}
+                    className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-1 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
+                  >
+                    <Star className="h-3 w-3 text-amber-500" />
+                    3D Showcase
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenExperience('sculpture')}
+                    className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-1 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
+                  >
+                    <Sparkles className="h-3 w-3 text-indigo-500" />
+                    Liquid Magic
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </motion.div>
 
@@ -575,6 +600,82 @@ export function HomeDashboard({
           </div>
         </GlassCard>
       </div>
+
+      {/* Interactive 3D & Art Experience Gallery */}
+      {onOpenExperience && (
+        <section className="space-y-3">
+          <div className="flex items-end justify-between px-1">
+            <div>
+              <h2 className="font-display text-2xl font-medium text-[var(--ink)]">
+                {lang === 'hi' ? '3D और आर्ट अनुभव' : 'Interactive 3D & Art Studio'}
+              </h2>
+              <p className="text-xs text-[var(--ink-3)]">
+                Open every interactive LittleBloom stage anytime
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                id: 'welcome' as const,
+                title: 'Family Welcome',
+                desc: 'Animated smiling character hero & 50/50 setup',
+                img: heroCharSrc,
+                bg: '#fbfaf7',
+              },
+              {
+                id: 'orbit' as const,
+                title: '3D Orbit Ring',
+                desc: 'Spinning curved glass cards around your character',
+                img: ASSETS.orbitCardMaths,
+                bg: '#eef2ff',
+              },
+              {
+                id: 'showcase' as const,
+                title: '3D Drag Showcase',
+                desc: 'Drag and tilt your interactive 3D world stage',
+                img: ASSETS.orbitCardReading,
+                bg: '#ecfdf5',
+              },
+              {
+                id: 'sculpture' as const,
+                title: 'Liquid Particle Magic',
+                desc: 'Brush the picture into flowing liquid particles',
+                img: ASSETS.welcomeHeroKid,
+                bg: '#fef9c3',
+              },
+            ].map((item) => (
+              <motion.button
+                key={item.id}
+                type="button"
+                whileHover={{ y: -4 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => onOpenExperience(item.id)}
+                className="group overflow-hidden rounded-[22px] border border-[var(--line)] bg-white p-2.5 text-left shadow-sm transition hover:shadow-md dark:bg-white/[0.04]"
+              >
+                <div className="relative h-28 overflow-hidden rounded-[16px]" style={{ background: item.bg }}>
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+                <div className="flex items-center justify-between px-1.5 pb-1 pt-2.5">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-display text-sm font-semibold text-[var(--ink)]">
+                      {item.title}
+                    </h3>
+                    <p className="truncate text-[11px] text-[var(--ink-3)]">{item.desc}</p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-3)] transition group-hover:translate-x-0.5 group-hover:text-[var(--ink)]" />
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
