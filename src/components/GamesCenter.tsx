@@ -26,6 +26,7 @@ import {
   speakText,
 } from '@/src/lib/audio';
 import { GlassCard, Segmented } from '@/src/components/UI';
+import { ThreeDGamesHub, type ThreeDGameId } from '@/src/components/ThreeDGames';
 import type { GameScore, LittleBloomState } from '@/src/types';
 
 const CATEGORIES: GameCategory[] = [
@@ -51,6 +52,7 @@ export function GamesCenter({
   const muted = state.settings.soundMuted;
   const [cat, setCat] = useState<GameCategory>('All');
   const [activeGame, setActiveGame] = useState<GameDef | null>(null);
+  const [active3DGame, setActive3DGame] = useState<ThreeDGameId | null>(null);
   const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'challenge'>('easy');
   const [showHint, setShowHint] = useState(false);
 
@@ -59,6 +61,17 @@ export function GamesCenter({
     (s, g) => s + g.starsEarned,
     0,
   );
+
+  if (active3DGame) {
+    return (
+      <ThreeDGamesHub
+        activeGameId={active3DGame}
+        onSelectGame={setActive3DGame}
+        muted={muted}
+        onSaveGameScore={onSaveGameScore}
+      />
+    );
+  }
 
   if (activeGame) {
     return (
@@ -131,6 +144,13 @@ export function GamesCenter({
           <span>{totalGameStars} game stars</span>
         </div>
       </div>
+
+      <ThreeDGamesHub
+        activeGameId={null}
+        onSelectGame={setActive3DGame}
+        muted={muted}
+        onSaveGameScore={onSaveGameScore}
+      />
 
       <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
         {CATEGORIES.map((c) => (

@@ -241,6 +241,14 @@ export function HomeDashboard({
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#525252]">
               <button
                 type="button"
+                onClick={() => onNavigate('games')}
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-bold text-emerald-900 transition hover:bg-emerald-100"
+              >
+                <Sparkles className="h-3 w-3 text-emerald-600" />
+                3D Games
+              </button>
+              <button
+                type="button"
                 onClick={() => (onOpenExperience ? onOpenExperience('orbit') : onOpenOrbitView?.())}
                 className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-1 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
               >

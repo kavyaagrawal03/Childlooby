@@ -396,7 +396,7 @@ export function WelcomeBoard({
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-[#f6f4f0] px-6 text-sm font-semibold text-[#171717] transition hover:-translate-y-0.5 hover:bg-[#ece9e2]"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
-                <span>Start Playing</span>
+                <span>Play 3D Games</span>
               </button>
               {onOpenParentSignIn && (
                 <button
