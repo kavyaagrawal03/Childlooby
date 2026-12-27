@@ -68,9 +68,6 @@ export default function App() {
   useEffect(() => {
     void loadAppState().then((loaded) => {
       setState(loaded);
-      if (loaded.hasCompletedOnboarding) {
-        setScreen('app');
-      }
       setHydrated(true);
     });
   }, []);

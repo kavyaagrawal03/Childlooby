@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -8,18 +8,19 @@ import {
   Coffee,
   FileText,
   Network,
-  Play,
   Sparkles,
-  Sprout,
   Star,
+  Volume2,
 } from 'lucide-react';
-import { ASSETS, getHeroCharacterLabel, getHeroCharacterSrc } from '@/src/lib/assets';
+import { ASSETS, getHeroCharacterSrc } from '@/src/lib/assets';
+import { speakText } from '@/src/lib/audio';
 import { BADGE_DEFS, MASCOT_ACCESSORIES, MASCOT_OPTIONS } from '@/src/data/curriculum';
 import { QUESTIONS_OF_THE_DAY } from '@/src/data/worldsData';
 import { greetingForHour, t } from '@/src/lib/i18n';
 import { todayKey } from '@/src/lib/db';
 import { CountUp, GlassCard } from '@/src/components/UI';
 import { FamilyArtBackdrop } from '@/src/components/FamilyArtBackdrop';
+import { OrbitHero } from '@/src/components/ui/orbit-cards-hero';
 import type { AcademySubject, GenderOption, LittleBloomState, NavTab } from '@/src/types';
 
 export function HomeDashboard({
@@ -40,15 +41,6 @@ export function HomeDashboard({
   onOpenExperience?: (mode: 'orbit' | 'showcase' | 'sculpture' | 'welcome') => void;
 }) {
   const [qotdMsg, setQotdMsg] = useState('');
-  const [isMobileHero, setIsMobileHero] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 640 : false,
-  );
-
-  useEffect(() => {
-    const onResize = () => setIsMobileHero(window.innerWidth < 640);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
   const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
   const qotd = QUESTIONS_OF_THE_DAY[dayOfYear % QUESTIONS_OF_THE_DAY.length];
   const qotdDone = state.questionOfDayDate === todayKey();
@@ -130,155 +122,104 @@ export function HomeDashboard({
 
   return (
     <div className="space-y-6 pb-4">
-      {/* Crisp Pure-White Family-Style Dashboard Hero (matching screenshot!) */}
+      {/* Exact OrbitHero Dashboard Hero with spinning 3D curved glass/photo ring around Girl / Boy */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-[32px] border border-black/[0.07] bg-white px-5 py-9 shadow-[0_18px_50px_-30px_rgba(24,32,24,0.22)] sm:px-8 sm:py-11 dark:border-white/[0.1] dark:bg-white"
+        className="relative overflow-hidden rounded-[32px] border border-black/[0.07] bg-[#fbfaf7] shadow-[0_22px_60px_-30px_rgba(24,32,24,0.25)] dark:border-white/[0.12]"
       >
-        {/* Smiling animated Family cartoon characters on left & right edges */}
-        <FamilyArtBackdrop
-          scale={isMobileHero ? 0.42 : 0.68}
-          topOffset={10}
-          className={isMobileHero ? 'opacity-30' : 'opacity-95'}
+        <OrbitHero
+          embedded
+          showIntroBar={false}
+          showGenderToggle
+          classBadge={`${state.profile.currentClass || state.profile.className} · ${state.profile.age} yrs`}
+          titleLine1={`${greetingForHour(lang)},`}
+          titleLine2={`${state.profile.name}.`}
+          subtitleLine1={`${t(lang, 'tagline')} Explore 20 worlds,`}
+          subtitleLine2={`play 50+ & 3D games, and grow with ${mascotObj.name}.`}
+          primaryCtaLabel={t(lang, 'continueLearning')}
+          secondaryCtaLabel="Play 3D Games"
+          gender={state.profile.gender ?? 'girl'}
+          favoriteColor={favColor}
+          childName={state.profile.name}
+          language={lang}
+          onToggleLanguage={() => {}}
+          onChangeGender={(g) => onChangeGender?.(g)}
+          onStartOnboarding={() => onOpenAcademySubject('english')}
+          onEnterDashboard={() => onNavigate('games')}
+          onOpenAvatarStudio={() => onNavigate('avatar')}
+          bottomLeftLine1={`${state.stars} stars · ${totalCompleted} done`}
+          bottomLeftLine2="Protected, ad-free & offline ready."
+          bottomRightLine1={`${mascotObj.emoji} ${mascotObj.name} ${equippedAcc.emoji}`}
+          bottomRightLine2={`${goalPct}% daily goal.`}
         />
+      </motion.div>
 
-        {/* Soft center white halo so text, buttons & portrait stay ultra-crisp */}
-        <div
-          className="relative z-10 mx-auto flex max-w-xl flex-col items-center rounded-[32px] px-5 py-3 text-center"
-          style={{
-            background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.96) 56%, rgba(255,255,255,0) 100%)',
-          }}
-        >
-          {/* Dynamic 3D Girl / Boy Portrait Badge (turns to Boy when Boy is selected!) */}
-          <div className="pointer-events-auto relative mb-3.5 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('avatar')}
-              className="group relative h-20 w-20 overflow-hidden rounded-full bg-[#fbfaf7] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.26)] ring-4 ring-white transition hover:scale-105 sm:h-24 sm:w-24"
-              style={{ boxShadow: `0 12px 28px -10px rgba(0,0,0,0.25), 0 0 0 4px ${favColor}44` }}
-              title={`Customise ${getHeroCharacterLabel(state.profile.gender)} in Avatar Studio`}
-            >
-              <img
-                key={heroCharSrc}
-                src={heroCharSrc}
-                alt={isBoy ? 'Boy student character' : 'Girl student character'}
-                className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
-            </button>
-            <motion.button
-              type="button"
-              whileHover={{ rotate: [0, -10, 10, 0], scale: 1.08 }}
-              onClick={() => onNavigate('garden')}
-              className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-black/5 bg-white text-lg shadow-md"
-              title={`Visit ${mascotObj.name} in your Garden`}
-            >
-              <span>{mascotObj.emoji}</span>
-              <span className="absolute -right-1 -top-1 text-[10px]">{equippedAcc.emoji}</span>
-            </motion.button>
-          </div>
-
-          <div className="pointer-events-auto mb-2.5 flex flex-wrap items-center justify-center gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-[#171717]"
-              style={{ backgroundColor: `${favColor}24` }}
-            >
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: favColor }} />
-              {state.profile.currentClass || state.profile.className} · {state.profile.age} yrs
-            </span>
-            {onChangeGender && (
-              <div className="inline-flex items-center rounded-full border border-black/10 bg-[#f6f4f0] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => onChangeGender('girl')}
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
-                    !isBoy ? 'bg-[#171717] text-white' : 'text-[#525252] hover:text-[#171717]'
-                  }`}
-                >
-                  Girl
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeGender('boy')}
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
-                    isBoy ? 'bg-emerald-600 text-white' : 'text-[#525252] hover:text-[#171717]'
-                  }`}
-                >
-                  Boy
-                </button>
-              </div>
-            )}
-          </div>
-
-          <h1 className="pointer-events-auto text-3xl font-semibold leading-[1.08] tracking-[-0.04em] text-[#2c2c2b] sm:text-5xl">
-            {greetingForHour(lang)}, <span style={{ color: isBoy ? '#059669' : '#55447c' }}>{state.profile.name}.</span>
-          </h1>
-          <p className="pointer-events-auto mt-2.5 max-w-md text-sm font-medium leading-relaxed text-[#4f4e4b] sm:text-[15.5px]">
-            {t(lang, 'tagline')} Explore lessons, play 50+ educational games, and grow with {mascotObj.name}.
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenAcademySubject('english')}
-              className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#171717] px-6 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#2c2c2b]"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>{t(lang, 'continueLearning')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('games')}
-              className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#f6f4f0] px-6 text-sm font-semibold text-[#171717] transition hover:-translate-y-0.5 hover:bg-[#ece9e2]"
-            >
-              <Sparkles className="h-3.5 w-3.5" style={{ color: favColor }} />
-              <span>Play 50+ Games</span>
-            </button>
-          </div>
-
-          {(onOpenExperience || onOpenOrbitView) && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#525252]">
+      {/* Quick Studio Experience Links */}
+      {(onOpenExperience || onOpenOrbitView) && (
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#525252] dark:text-white/75">
+          <button
+            type="button"
+            onClick={() =>
+              speakText(
+                lang === 'hi'
+                  ? `नमस्ते ${state.profile.name}! लिटिलब्लूम में आपका स्वागत है। आपके पास ${state.stars} तारे हैं। आज हम मिलकर खेलेंगे और सीखेंगे!`
+                  : `${greetingForHour(lang)}, ${state.profile.name}! Welcome back to LittleBloom. You have ${state.stars} stars and ${totalCompleted} activities done. Ready to play and learn?`,
+                lang,
+                { muted: state.settings.soundMuted },
+              )
+            }
+            className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 font-bold text-indigo-900 transition hover:bg-indigo-100"
+          >
+            <Volume2 className="h-3.5 w-3.5 text-indigo-600" />
+            {lang === 'hi' ? 'आवाज़ में सुनें' : 'Hear Greeting'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('games')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 font-bold text-emerald-900 transition hover:bg-emerald-100"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+            3D Games
+          </button>
+          <button
+            type="button"
+            onClick={() => (onOpenExperience ? onOpenExperience('orbit') : onOpenOrbitView?.())}
+            className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3.5 py-1.5 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
+          >
+            <Star className="h-3.5 w-3.5 text-[#4f4273]" />
+            Full 3D Orbit
+          </button>
+          {onOpenExperience && (
+            <>
               <button
                 type="button"
-                onClick={() => onNavigate('games')}
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-bold text-emerald-900 transition hover:bg-emerald-100"
+                onClick={() => onOpenExperience('showcase')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3.5 py-1.5 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
               >
-                <Sparkles className="h-3 w-3 text-emerald-600" />
-                3D Games
+                <Star className="h-3.5 w-3.5 text-amber-500" />
+                3D Showcase
               </button>
               <button
                 type="button"
-                onClick={() => (onOpenExperience ? onOpenExperience('orbit') : onOpenOrbitView?.())}
-                className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-1 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
+                onClick={() => onOpenExperience('sculpture')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3.5 py-1.5 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
               >
-                <Sprout className="h-3 w-3 text-emerald-600" />
-                3D Orbit
+                <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+                Liquid Magic
               </button>
-              {onOpenExperience && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onOpenExperience('showcase')}
-                    className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-1 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
-                  >
-                    <Star className="h-3 w-3 text-amber-500" />
-                    3D Showcase
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenExperience('sculpture')}
-                    className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-1 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
-                  >
-                    <Sparkles className="h-3 w-3 text-indigo-500" />
-                    Liquid Magic
-                  </button>
-                </>
-              )}
-            </div>
+              <button
+                type="button"
+                onClick={() => onOpenExperience('welcome')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3.5 py-1.5 transition hover:bg-[#fbfaf7] hover:text-[#171717]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-rose-500" />
+                Family Welcome
+              </button>
+            </>
           )}
         </div>
-      </motion.div>
+      )}
 
       {/* Gentle Eye-Break Reminder Banner */}
       {breakReminderDue && (
@@ -616,14 +557,17 @@ export function HomeDashboard({
       {/* Interactive 3D & Art Experience Gallery */}
       {onOpenExperience && (
         <section className="space-y-3">
-          <div className="flex items-end justify-between px-1">
-            <div>
-              <h2 className="font-display text-2xl font-medium text-[var(--ink)]">
-                {lang === 'hi' ? '3D और आर्ट अनुभव' : 'Interactive 3D & Art Studio'}
-              </h2>
-              <p className="text-xs text-[var(--ink-3)]">
-                Open every interactive LittleBloom stage anytime
-              </p>
+          <div className="relative overflow-hidden rounded-3xl border border-black/[0.06] bg-white px-5 py-4 shadow-sm">
+            <FamilyArtBackdrop scale={0.34} topOffset={-20} className="opacity-25" />
+            <div className="relative z-10 flex items-end justify-between">
+              <div>
+                <h2 className="font-display text-2xl font-medium text-[#182018]">
+                  {lang === 'hi' ? '3D और आर्ट अनुभव' : 'Interactive 3D & Art Studio'}
+                </h2>
+                <p className="text-xs text-[#526055]">
+                  Open every interactive LittleBloom stage anytime
+                </p>
+              </div>
             </div>
           </div>
 

@@ -231,14 +231,37 @@ export function WelcomeBoard({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => scrollToSection('lb-welcome-showcase')}
-            className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
-          >
-            <span>Drag blocks or scroll to explore 3D worlds</span>
-            <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollToSection('lb-welcome-showcase')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
+            >
+              <span>3D Showcase</span>
+              <ArrowDown className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('lb-welcome-orbit')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
+            >
+              <span>3D Orbit Ring</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('lb-welcome-liquid')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
+            >
+              <span>Liquid Magic</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('lb-welcome-buddies')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-semibold text-[#2c2c2b] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f6f4f0]"
+            >
+              <span>Boy &amp; Girl</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -304,7 +327,7 @@ export function WelcomeBoard({
       </section>
 
       {/* 5. BOY & GIRL TOGETHER + FINAL CALL TO ACTION */}
-      <section className="relative overflow-hidden border-t border-black/[0.06] bg-white px-5 py-16 sm:px-8 sm:py-20">
+      <section id="lb-welcome-buddies" className="scroll-mt-4 relative overflow-hidden border-t border-black/[0.06] bg-white px-5 py-16 sm:px-8 sm:py-20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-60"

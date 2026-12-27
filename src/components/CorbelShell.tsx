@@ -1,5 +1,6 @@
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
+  AudioLines,
   BookOpen,
   ClipboardCheck,
   FileText,
@@ -24,6 +25,7 @@ import { PillTabs } from '@/src/components/UI';
 import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { OfflineIndicator } from '@/src/components/OfflineIndicator';
 import { LittleBloomMark, LittleBloomWordmark } from '@/src/components/LittleBloomLogo';
+import { VoiceControlBar, VoiceSettingsModal, useVoiceRuntime } from '@/src/components/VoiceStudio';
 import { AVATAR_OPTIONS } from '@/src/data/curriculum';
 import { t } from '@/src/lib/i18n';
 import type { Language, NavTab, ThemeMode } from '@/src/types';
@@ -56,6 +58,8 @@ export function CorbelShell({
   children: ReactNode;
 }) {
   const avatarObj = AVATAR_OPTIONS.find((a) => a.id === childAvatar) ?? AVATAR_OPTIONS[0];
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const voiceRt = useVoiceRuntime();
 
   const primaryDock: { id: NavTab; label: string; icon: typeof Home }[] = [
     { id: 'home', label: t(language, 'home'), icon: Home },
@@ -175,11 +179,36 @@ export function CorbelShell({
 
               <button
                 type="button"
+                onClick={onOpenWelcome}
+                className="hidden whitespace-nowrap shrink-0 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--panel-strong)] px-3 py-1.5 text-xs font-bold text-[var(--ink)] transition hover:scale-[1.03] sm:inline-flex"
+                aria-label="Open Welcome page"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#55447c]" />
+                <span>Welcome</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={onToggleLanguage}
                 className="whitespace-nowrap shrink-0 rounded-full border border-[var(--line)] bg-[var(--panel-strong)] px-3 py-1.5 text-xs font-bold text-[var(--ink)] transition hover:scale-[1.03]"
                 aria-label="Toggle language"
               >
                 {language === 'en' ? 'EN' : 'हिंदी'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVoiceOpen(true)}
+                title="Voice Studio (EN & HI voices, speed, mic)"
+                aria-label="Open Voice Studio"
+                className={`flex h-9 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs font-bold transition hover:scale-105 ${
+                  voiceRt.speaking
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-800 shadow-sm'
+                    : 'border-[var(--line)] bg-[var(--panel-strong)] text-[var(--ink)]'
+                }`}
+              >
+                <AudioLines className={`h-4 w-4 ${voiceRt.speaking ? 'animate-pulse text-emerald-600' : ''}`} />
+                <span className="hidden sm:inline">Voice</span>
               </button>
 
               <button
@@ -250,6 +279,15 @@ export function CorbelShell({
       </nav>
 
       <OfflineIndicator />
+      <VoiceControlBar muted={muted} onOpenSettings={() => setVoiceOpen(true)} />
+      <VoiceSettingsModal
+        open={voiceOpen}
+        onClose={() => setVoiceOpen(false)}
+        childName={childName}
+        language={language}
+        muted={muted}
+        onToggleMute={onToggleMute}
+      />
     </div>
   );
 }

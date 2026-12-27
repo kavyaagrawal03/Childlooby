@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -102,6 +102,20 @@ export interface OrbitHeroProps {
   onOpenParentSignIn?: () => void;
   ringSeconds?: number;
   embedded?: boolean;
+  titleLine1?: string;
+  titleLine2?: string;
+  subtitleLine1?: string;
+  subtitleLine2?: string;
+  primaryCtaLabel?: string;
+  secondaryCtaLabel?: string;
+  showIntroBar?: boolean;
+  showGenderToggle?: boolean;
+  classBadge?: string;
+  onOpenAvatarStudio?: () => void;
+  bottomLeftLine1?: string;
+  bottomLeftLine2?: string;
+  bottomRightLine1?: string;
+  bottomRightLine2?: string;
 }
 
 const WELCOME_COLORS = [
@@ -127,7 +141,22 @@ export function OrbitHero({
   onOpenParentSignIn,
   ringSeconds = 46,
   embedded = false,
+  titleLine1,
+  titleLine2,
+  subtitleLine1,
+  subtitleLine2,
+  primaryCtaLabel,
+  secondaryCtaLabel,
+  showIntroBar = true,
+  showGenderToggle = false,
+  classBadge,
+  onOpenAvatarStudio,
+  bottomLeftLine1 = 'Built for UKG to Class 3.',
+  bottomLeftLine2 = 'Protected, ad-free & offline ready.',
+  bottomRightLine1 = 'Safer screens.',
+  bottomRightLine2 = 'Brighter minds.',
 }: OrbitHeroProps) {
+  const circId = `lb-oh-circ-${useId().replace(/:/g, '')}`;
   const desktopRootRef = useRef<HTMLDivElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -201,16 +230,21 @@ export function OrbitHero({
     return () => cancelAnimationFrame(raf);
   }, [panelGeometry, ringSeconds]);
 
-  const title1 = language === 'hi' ? 'छोटे मन।' : 'Little minds.';
-  const title2 = language === 'hi' ? 'असीमित भविष्य।' : 'Limitless futures.';
+  const title1 = titleLine1 ?? (language === 'hi' ? 'छोटे मन।' : 'Little minds.');
+  const title2 = titleLine2 ?? (language === 'hi' ? 'असीमित भविष्य।' : 'Limitless futures.');
   const subtitle1 =
-    language === 'hi'
+    subtitleLine1 ??
+    (language === 'hi'
       ? 'UKG से कक्षा 3 तक अंग्रेज़ी, हिंदी, गणित, विज्ञान और सुरक्षा —'
-      : 'English, Hindi, Maths, Science, My Safety World, and 50+ games —';
+      : 'English, Hindi, Maths, Science, My Safety World, and 50+ games —');
   const subtitle2 =
-    language === 'hi'
+    subtitleLine2 ??
+    (language === 'hi'
       ? 'एक शांत, सुरक्षित और विज्ञापन-मुक्त सीखने की दुनिया।'
-      : 'all inside one calm, safe, ad-free learning universe.';
+      : 'all inside one calm, safe, ad-free learning universe.');
+  const primaryLabel = primaryCtaLabel ?? (language === 'hi' ? 'यात्रा शुरू करें' : 'Start Adventure');
+  const secondaryLabel = secondaryCtaLabel ?? (language === 'hi' ? 'डैशबोर्ड देखें' : 'Open Dashboard');
+  const secondaryLabelMobile = secondaryCtaLabel ?? (language === 'hi' ? 'डैशबोर्ड' : 'Explore App');
 
   const pathDim = 2 * (HERO_RADIUS + 3);
 
@@ -254,56 +288,92 @@ export function OrbitHero({
           </p>
 
           {/* Friendly First Questions Card (Mobile) */}
-          <div className="mx-auto mt-5 max-w-sm rounded-3xl border border-black/[0.08] bg-white/90 p-4 text-left shadow-sm backdrop-blur">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#636f65]">
-              {language === 'hi' ? 'आपका नाम क्या है?' : 'What is your name?'}
-            </label>
-            <input
-              type="text"
-              maxLength={32}
-              value={childName}
-              onChange={(e) => onChangeName?.(e.target.value)}
-              placeholder={language === 'hi' ? 'अपना नाम लिखें...' : 'Type your name…'}
-              className="mt-1.5 w-full rounded-2xl border border-black/10 bg-[#fbfaf7] px-3.5 py-2 text-sm font-semibold text-[#182018] outline-none focus:border-[#55447c]"
-            />
+          {showIntroBar ? (
+            <div className="mx-auto mt-5 max-w-sm rounded-3xl border border-black/[0.08] bg-white/90 p-4 text-left shadow-sm backdrop-blur">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#636f65]">
+                {language === 'hi' ? 'आपका नाम क्या है?' : 'What is your name?'}
+              </label>
+              <input
+                type="text"
+                maxLength={32}
+                value={childName}
+                onChange={(e) => onChangeName?.(e.target.value)}
+                placeholder={language === 'hi' ? 'अपना नाम लिखें...' : 'Type your name…'}
+                className="mt-1.5 w-full rounded-2xl border border-black/10 bg-[#fbfaf7] px-3.5 py-2 text-sm font-semibold text-[#182018] outline-none focus:border-[#55447c]"
+              />
 
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <div className="inline-flex rounded-full border border-black/10 bg-[#fbfaf7] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => onChangeGender('girl')}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                    !isBoy ? 'bg-[#55447c] text-white shadow-sm' : 'text-[#525252]'
-                  }`}
-                >
-                  Girl
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeGender('boy')}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                    isBoy ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#525252]'
-                  }`}
-                >
-                  Boy
-                </button>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {WELCOME_COLORS.map((c) => (
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="inline-flex rounded-full border border-black/10 bg-[#fbfaf7] p-0.5">
                   <button
-                    key={c.id}
                     type="button"
-                    aria-label={`Favourite colour ${c.label}`}
-                    onClick={() => onChangeFavoriteColor?.(c.id)}
-                    style={{ backgroundColor: c.id }}
-                    className={`h-6 w-6 rounded-full border-2 transition ${
-                      favoriteColor === c.id ? 'scale-110 border-[#182018]' : 'border-white shadow-sm'
+                    onClick={() => onChangeGender('girl')}
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                      !isBoy ? 'bg-[#55447c] text-white shadow-sm' : 'text-[#525252]'
                     }`}
-                  />
-                ))}
+                  >
+                    Girl
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeGender('boy')}
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                      isBoy ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#525252]'
+                    }`}
+                  >
+                    Boy
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {WELCOME_COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-label={`Favourite colour ${c.label}`}
+                      onClick={() => onChangeFavoriteColor?.(c.id)}
+                      style={{ backgroundColor: c.id }}
+                      className={`h-6 w-6 rounded-full border-2 transition ${
+                        favoriteColor === c.id ? 'scale-110 border-[#182018]' : 'border-white shadow-sm'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            showGenderToggle && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                {classBadge && (
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-[#171717]"
+                    style={{ backgroundColor: `${favoriteColor}26` }}
+                  >
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: favoriteColor }} />
+                    {classBadge}
+                  </span>
+                )}
+                <div className="inline-flex rounded-full border border-black/10 bg-white p-0.5 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => onChangeGender('girl')}
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                      !isBoy ? 'bg-[#55447c] text-white shadow-sm' : 'text-[#525252]'
+                    }`}
+                  >
+                    Girl
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeGender('boy')}
+                    className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                      isBoy ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#525252]'
+                    }`}
+                  >
+                    Boy
+                  </button>
+                </div>
+              </div>
+            )
+          )}
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             <button
@@ -311,7 +381,7 @@ export function OrbitHero({
               onClick={onStartOnboarding}
               className="inline-flex items-center gap-2 rounded-full bg-[#141414] px-6 py-3 text-sm font-semibold text-white shadow-lg"
             >
-              <span>{language === 'hi' ? 'यात्रा शुरू करें' : 'Start Adventure'}</span>
+              <span>{primaryLabel}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
             <button
@@ -320,14 +390,17 @@ export function OrbitHero({
               className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-semibold text-[#182018]"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>{language === 'hi' ? 'डैशबोर्ड' : 'Explore App'}</span>
+              <span>{secondaryLabelMobile}</span>
             </button>
           </div>
         </div>
 
         {/* Center Character Portrait */}
         <div className="relative mx-auto mt-6 w-full max-w-xs">
-          <div className="overflow-hidden rounded-[32px] bg-[#fbfaf7] shadow-[0_24px_60px_-28px_rgba(20,20,20,0.28)] ring-1 ring-black/[0.06]">
+          <div
+            onClick={onOpenAvatarStudio}
+            className={`overflow-hidden rounded-[32px] bg-[#fbfaf7] shadow-[0_24px_60px_-28px_rgba(20,20,20,0.28)] ring-1 ring-black/[0.06] ${onOpenAvatarStudio ? 'cursor-pointer' : ''}`}
+          >
             <img
               key={heroSrc}
               src={heroSrc}
@@ -445,10 +518,60 @@ export function OrbitHero({
             </>
             )}
 
+            {/* Optional Compact Dashboard Class + Girl/Boy Pill */}
+            {showGenderToggle && (
+              <div
+                className="abs flex items-center justify-center gap-2.5"
+                style={{ left: 0, right: 0, top: embedded ? 44 : 78 }}
+              >
+                {classBadge && (
+                  <span
+                    className="inline-flex h-[32px] items-center gap-2 rounded-full border border-black/[0.06] bg-white/90 px-4 text-[12.5px] font-semibold text-[#181818] shadow-sm backdrop-blur"
+                  >
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: favoriteColor }} />
+                    {classBadge}
+                  </span>
+                )}
+                <div
+                  className="inline-flex h-[32px] items-center gap-1 rounded-full bg-white/92 p-0.5 backdrop-blur"
+                  style={{ boxShadow: 'inset 0 0 0 1px #ebe9e4, 0 2px 6px rgba(0,0,0,0.04)' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onChangeGender('girl')}
+                    className={`h-[26px] rounded-full px-3.5 text-[12px] font-semibold transition ${
+                      !isBoy ? 'bg-[#141414] text-white shadow-sm' : 'text-[#555] hover:bg-[#f1efea]'
+                    }`}
+                  >
+                    Girl
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeGender('boy')}
+                    className={`h-[26px] rounded-full px-3.5 text-[12px] font-semibold transition ${
+                      isBoy ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#555] hover:bg-[#f1efea]'
+                    }`}
+                  >
+                    Boy
+                  </button>
+                </div>
+                {onOpenAvatarStudio && (
+                  <button
+                    type="button"
+                    onClick={onOpenAvatarStudio}
+                    className="inline-flex h-[32px] items-center gap-1.5 rounded-full border border-black/[0.06] bg-white/90 px-3.5 text-[12px] font-semibold text-[#4f4273] shadow-sm transition hover:bg-white"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    Avatar
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Giant Editorial Serif Headline */}
             <h1
               className="abs font-display text-center text-[#121212]"
-              style={{ left: 0, right: 0, top: 124 }}
+              style={{ left: 0, right: 0, top: embedded && showGenderToggle ? 100 : 124 }}
             >
               <span
                 className="block font-medium"
@@ -457,7 +580,7 @@ export function OrbitHero({
                 {title1}
               </span>
               <span
-                className="block italic font-normal text-[#4f4273]"
+                className={`block italic font-normal ${isBoy && showGenderToggle ? 'text-[#057a55]' : 'text-[#4f4273]'}`}
                 style={{ fontSize: 96, lineHeight: '90px', letterSpacing: '-0.045em' }}
               >
                 {title2}
@@ -466,40 +589,42 @@ export function OrbitHero({
 
             <p
               className="abs text-center text-[#787773]"
-              style={{ left: 0, right: 0, top: 320, fontSize: 16.5, lineHeight: '22px' }}
+              style={{ left: 0, right: 0, top: embedded && showGenderToggle ? 302 : 320, fontSize: 16.5, lineHeight: '22px' }}
             >
               {subtitle1}
               <br />
               {subtitle2}
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <button
-              type="button"
-              onClick={onStartOnboarding}
-              className="abs inline-flex h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#141414] text-[15px] font-medium text-white transition hover:bg-[#2a2a2a]"
-              style={{ left: 526, top: 386, width: 198, boxShadow: '0 10px 24px -12px rgba(0,0,0,0.45)' }}
+            {/* Primary & Secondary CTAs (flex-centered for any label length) */}
+            <div
+              className="abs flex items-center justify-center gap-3.5"
+              style={{ left: 0, right: 0, top: embedded && showGenderToggle ? 372 : 386 }}
             >
-              <span>{language === 'hi' ? 'यात्रा शुरू करें' : 'Start Adventure'}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                onClick={onStartOnboarding}
+                className="inline-flex h-[48px] shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#141414] px-7 text-[15px] font-medium text-white transition hover:bg-[#2a2a2a]"
+                style={{ boxShadow: '0 10px 24px -12px rgba(0,0,0,0.45)' }}
+              >
+                <span>{primaryLabel}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
 
-            <button
-              type="button"
-              onClick={onEnterDashboard}
-              className="abs inline-flex h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#fdfcfa] text-[15px] font-medium text-[#141414] transition hover:bg-white"
-              style={{
-                left: 738,
-                top: 386,
-                width: 176,
-                boxShadow: 'inset 0 0 0 1px #ebe9e4, 0 6px 18px -12px rgba(0,0,0,0.18)',
-              }}
-            >
-              <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#141414] text-white">
-                <Play className="ml-0.5 h-2.5 w-2.5 fill-current" />
-              </span>
-              <span>{language === 'hi' ? 'डैशबोर्ड देखें' : 'Open Dashboard'}</span>
-            </button>
+              <button
+                type="button"
+                onClick={onEnterDashboard}
+                className="inline-flex h-[48px] shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#fdfcfa] px-6 text-[15px] font-medium text-[#141414] transition hover:bg-white"
+                style={{
+                  boxShadow: 'inset 0 0 0 1px #ebe9e4, 0 6px 18px -12px rgba(0,0,0,0.18)',
+                }}
+              >
+                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#141414] text-white">
+                  <Play className="ml-0.5 h-2.5 w-2.5 fill-current" />
+                </span>
+                <span>{secondaryLabel}</span>
+              </button>
+            </div>
 
             {/* Curved Connector Lines with Traveling Pulses */}
             <svg
@@ -518,7 +643,21 @@ export function OrbitHero({
               <div className="lb-oh-world">
                 {/* Soft blended radial frame around character so edges melt invisibly into #fbfaf7 */}
                 <div
-                  className="abs overflow-hidden rounded-t-[260px]"
+                  onClick={onOpenAvatarStudio}
+                  role={onOpenAvatarStudio ? 'button' : undefined}
+                  tabIndex={onOpenAvatarStudio ? 0 : undefined}
+                  aria-label={onOpenAvatarStudio ? 'Open Avatar Studio' : undefined}
+                  onKeyDown={
+                    onOpenAvatarStudio
+                      ? (e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onOpenAvatarStudio();
+                          }
+                        }
+                      : undefined
+                  }
+                  className={`abs overflow-hidden rounded-t-[260px] ${onOpenAvatarStudio ? 'pointer-events-auto cursor-pointer' : ''}`}
                   style={{
                     left: 492,
                     top: 446,
@@ -707,13 +846,13 @@ export function OrbitHero({
             </div>
 
             {/* Rotating Circular Badge */}
-            <div className="abs" style={{ left: 1265, top: 158, width: 92, height: 92 }}>
+            <div className="abs" style={{ left: 1265, top: embedded && showGenderToggle ? 110 : 158, width: 92, height: 92 }}>
               <svg className="lb-oh-badge-spin h-[92px] w-[92px]" viewBox="0 0 92 92">
                 <defs>
-                  <path id="lb-oh-circ" d="M46 46m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" />
+                  <path id={circId} d="M46 46m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" />
                 </defs>
                 <text fill="#232323" fontSize="8.3" fontWeight="700" letterSpacing="0.2em">
-                  <textPath href="#lb-oh-circ" startOffset="0" textLength="222">
+                  <textPath href={`#${circId}`} startOffset="0" textLength="222">
                     PLAY • DISCOVER • LEARN • GROW •
                   </textPath>
                 </text>
@@ -730,9 +869,9 @@ export function OrbitHero({
             {/* Bottom Left Reassurance */}
             <span className="abs rounded bg-[#d9d7d2]" style={{ left: 84, top: 731, width: 29, height: 2 }} />
             <p className="abs text-[15px] leading-[20px] text-[#7c7b77]" style={{ left: 84, top: 747 }}>
-              Built for UKG to Class 3.
+              {bottomLeftLine1}
               <br />
-              Protected, ad-free &amp; offline ready.
+              {bottomLeftLine2}
             </p>
             <div className="abs flex items-center -space-x-2" style={{ left: 84, top: 804 }}>
               <img
@@ -765,73 +904,75 @@ export function OrbitHero({
             </svg>
             <span className="abs rounded bg-[#d9d7d2]" style={{ left: 1224, top: 814, width: 28, height: 2 }} />
             <p className="abs text-[15.5px] leading-[19px] text-[#7c7b77]" style={{ left: 1268, top: 808 }}>
-              Safer screens.
+              {bottomRightLine1}
               <br />
-              Brighter minds.
+              {bottomRightLine2}
             </p>
             {/* Bottom Center Quick Intro Strip: Name · Girl/Boy · Favourite Colour */}
-            <div
-              className="abs flex items-center justify-between gap-4 rounded-full border border-black/[0.08] bg-white/88 px-4 py-2.5 backdrop-blur-md"
-              style={{
-                left: 380,
-                right: 380,
-                bottom: 26,
-                boxShadow: '0 20px 44px -22px rgba(24,32,24,0.28)',
-              }}
-            >
-              <input
-                type="text"
-                maxLength={32}
-                value={childName}
-                onChange={(e) => onChangeName?.(e.target.value)}
-                placeholder={language === 'hi' ? 'आपका नाम?' : 'Your name?'}
-                aria-label="What is your name"
-                className="w-40 rounded-full border border-black/10 bg-[#fbfaf7] px-3.5 py-1.5 text-[13px] font-semibold text-[#182018] outline-none focus:border-[#55447c]"
-              />
-              <div className="flex items-center gap-1 rounded-full bg-[#fbfaf7] p-0.5 ring-1 ring-black/[0.06]">
-                <button
-                  type="button"
-                  onClick={() => onChangeGender('girl')}
-                  className={`rounded-full px-3 py-1 text-[12px] font-bold transition ${
-                    !isBoy ? 'bg-[#55447c] text-white' : 'text-[#555]'
-                  }`}
-                >
-                  Girl
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeGender('boy')}
-                  className={`rounded-full px-3 py-1 text-[12px] font-bold transition ${
-                    isBoy ? 'bg-emerald-600 text-white' : 'text-[#555]'
-                  }`}
-                >
-                  Boy
-                </button>
-              </div>
-              <div className="flex items-center gap-1.5" aria-label="Favourite colour">
-                {WELCOME_COLORS.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    title={c.label}
-                    aria-label={`Favourite colour ${c.label}`}
-                    onClick={() => onChangeFavoriteColor?.(c.id)}
-                    style={{ backgroundColor: c.id }}
-                    className={`h-5 w-5 rounded-full border-2 transition ${
-                      favoriteColor === c.id ? 'scale-125 border-[#182018]' : 'border-white shadow-sm'
-                    }`}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={onEnterDashboard}
-                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#141414] px-3.5 text-[12px] font-semibold text-white transition hover:bg-[#2a2a2a]"
+            {showIntroBar && (
+              <div
+                className="abs flex items-center justify-between gap-4 rounded-full border border-black/[0.08] bg-white/88 px-4 py-2.5 backdrop-blur-md"
+                style={{
+                  left: 380,
+                  right: 380,
+                  bottom: 26,
+                  boxShadow: '0 20px 44px -22px rgba(24,32,24,0.28)',
+                }}
               >
-                <span>Go</span>
-                <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
+                <input
+                  type="text"
+                  maxLength={32}
+                  value={childName}
+                  onChange={(e) => onChangeName?.(e.target.value)}
+                  placeholder={language === 'hi' ? 'आपका नाम?' : 'Your name?'}
+                  aria-label="What is your name"
+                  className="w-40 rounded-full border border-black/10 bg-[#fbfaf7] px-3.5 py-1.5 text-[13px] font-semibold text-[#182018] outline-none focus:border-[#55447c]"
+                />
+                <div className="flex items-center gap-1 rounded-full bg-[#fbfaf7] p-0.5 ring-1 ring-black/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => onChangeGender('girl')}
+                    className={`rounded-full px-3 py-1 text-[12px] font-bold transition ${
+                      !isBoy ? 'bg-[#55447c] text-white' : 'text-[#555]'
+                    }`}
+                  >
+                    Girl
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeGender('boy')}
+                    className={`rounded-full px-3 py-1 text-[12px] font-bold transition ${
+                      isBoy ? 'bg-emerald-600 text-white' : 'text-[#555]'
+                    }`}
+                  >
+                    Boy
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5" aria-label="Favourite colour">
+                  {WELCOME_COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      title={c.label}
+                      aria-label={`Favourite colour ${c.label}`}
+                      onClick={() => onChangeFavoriteColor?.(c.id)}
+                      style={{ backgroundColor: c.id }}
+                      className={`h-5 w-5 rounded-full border-2 transition ${
+                        favoriteColor === c.id ? 'scale-125 border-[#182018]' : 'border-white shadow-sm'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={onEnterDashboard}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#141414] px-3.5 text-[12px] font-semibold text-white transition hover:bg-[#2a2a2a]"
+                >
+                  <span>Go</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </div>

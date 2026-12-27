@@ -680,7 +680,7 @@ function BubblePop3DGame({
       targetRef.current = next;
       setTargetLabel(next);
       setFeedback(`Find and pop "${next}"!`);
-      if (!muted) speakText(`Find ${next}`, 'en');
+      if (!muted) speakText(`Find ${next}`, 'en', { muted });
     };
 
     const spawnBubble = (label: string, idx: number): BubbleObj => {
@@ -839,7 +839,7 @@ function BubblePop3DGame({
           </span>
           <button
             type="button"
-            onClick={() => speakText(`Find ${targetLabel}`, 'en')}
+            onClick={() => speakText(`Find ${targetLabel}`, 'en', { muted })}
             className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f6f4f0] text-[#171717]"
             title="Hear target"
           >

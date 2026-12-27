@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
-import { Loader2, Mic, MicOff, Send, ShieldAlert, Sparkles, Volume2, WifiOff } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Loader2, Mic, MicOff, Send, ShieldAlert, Sparkles, Square, Volume2, WifiOff } from 'lucide-react';
 import { matchOfflineBloom } from '@/src/data/curriculum';
-import { canUseSpeechRecognition, speakText, startListening } from '@/src/lib/audio';
+import { canUseSpeechRecognition, speakSlowly, speakText, startListening, stopSpeaking } from '@/src/lib/audio';
 import { useOnlineStatus } from '@/src/hooks/useOnlineStatus';
 import { GlassCard } from '@/src/components/UI';
 import type { BloomMessage, LittleBloomState } from '@/src/types';
@@ -38,7 +38,14 @@ export function BloomAI({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [listening, setListening] = useState(false);
+  const [interimText, setInterimText] = useState('');
   const stopListenRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      stopListenRef.current?.();
+    };
+  }, []);
 
   if (!state.settings.aiEnabled) {
     return (
@@ -121,21 +128,33 @@ export function BloomAI({
   const toggleMic = () => {
     if (listening) {
       stopListenRef.current?.();
+      stopListenRef.current = null;
       setListening(false);
+      setInterimText('');
       return;
     }
     setListening(true);
+    setInterimText('');
     setError('');
     stopListenRef.current = startListening(
       lang,
       (transcript) => {
         setListening(false);
+        setInterimText('');
         void sendMessage(transcript);
       },
-      () => setListening(false),
+      () => {
+        setListening(false);
+        setInterimText('');
+      },
       (msg) => {
         setListening(false);
+        setInterimText('');
         setError(msg);
+      },
+      (interim) => {
+        setInterimText(interim);
+        setInput(interim);
       },
     );
   };
@@ -232,13 +251,30 @@ export function BloomAI({
                 {m.role === 'bloom' && (
                   <div className="mt-2 flex items-center justify-between gap-3 text-[10px] font-bold text-slate-500">
                     <span>{m.source === 'offline' ? 'Saved offline guide' : 'Bloomy Teacher'}</span>
-                    <button
-                      type="button"
-                      onClick={() => speakText(m.text, lang, { muted })}
-                      className="inline-flex items-center gap-1 text-emerald-700 hover:underline"
-                    >
-                      <Volume2 className="h-3 w-3" /> Read aloud
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => speakText(m.text, lang, { muted })}
+                        className="inline-flex items-center gap-1 text-emerald-700 hover:underline"
+                      >
+                        <Volume2 className="h-3 w-3" /> Read
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => speakSlowly(m.text, lang, { muted })}
+                        className="inline-flex items-center gap-1 text-indigo-700 hover:underline"
+                      >
+                        🐢 Slow
+                      </button>
+                      <button
+                        type="button"
+                        onClick={stopSpeaking}
+                        className="inline-flex items-center text-slate-500 hover:text-rose-600"
+                        aria-label="Stop reading"
+                      >
+                        <Square className="h-2.5 w-2.5 fill-current" />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -252,6 +288,13 @@ export function BloomAI({
             </div>
           )}
         </div>
+
+        {listening && (
+          <div className="mt-2 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800">
+            <Mic className="h-3.5 w-3.5 animate-pulse" />
+            <span>{interimText ? `Hearing: "${interimText}"` : lang === 'hi' ? 'सुन रहे हैं...' : 'Listening… speak clearly!'}</span>
+          </div>
+        )}
 
         {error && (
           <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-800">

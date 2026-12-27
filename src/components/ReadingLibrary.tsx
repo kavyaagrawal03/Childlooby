@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Volume2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles, Square, Volume2 } from 'lucide-react';
 import { STORY_BOOKS } from '@/src/data/curriculum';
-import { playSuccessChime, speakText, stopSpeaking } from '@/src/lib/audio';
+import { playSuccessChime, speakSlowly, speakSpellWord, speakText, stopSpeaking } from '@/src/lib/audio';
+import { VoicePracticeButton, useVoicePrefs } from '@/src/components/VoiceStudio';
 import { GlassCard } from '@/src/components/UI';
 import type { LittleBloomState, StoryBook } from '@/src/types';
 
@@ -15,20 +16,35 @@ export function ReadingLibrary({
   const lang = state.profile.language;
   const muted = state.settings.soundMuted;
 
+  const voicePrefs = useVoicePrefs();
   const [activeBook, setActiveBook] = useState<StoryBook | null>(null);
   const [pageIdx, setPageIdx] = useState(0);
   const [highlightChar, setHighlightChar] = useState<number>(-1);
   const [quizResult, setQuizResult] = useState('');
 
-  const readPage = (text: string, bookLang: 'en' | 'hi') => {
+  const readPage = (text: string, bookLang: 'en' | 'hi', slow = false) => {
     setHighlightChar(0);
-    speakText(text, bookLang, {
+    const fn = slow ? speakSlowly : speakText;
+    fn(text, bookLang, {
       muted,
-      rate: 0.85,
+      preserveRawOffsets: true,
       onWord: (ci) => setHighlightChar(ci),
       onEnd: () => setHighlightChar(-1),
     });
   };
+
+  useEffect(() => {
+    if (!activeBook || pageIdx >= activeBook.pages.length || !voicePrefs.autoRead || muted) return;
+    const page = activeBook.pages[pageIdx];
+    const timer = window.setTimeout(() => {
+      readPage(page.text, activeBook.language);
+    }, 260);
+    return () => {
+      window.clearTimeout(timer);
+      stopSpeaking();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBook, pageIdx]);
 
   if (activeBook) {
     const isQuiz = pageIdx >= activeBook.pages.length;
@@ -87,14 +103,22 @@ export function ReadingLibrary({
               <p className="text-sm text-[var(--ink-3)]">{page.textHi}</p>
 
               {page.vocab && (
-                <div className="mx-auto inline-flex items-center gap-2 rounded-2xl border border-emerald-300/60 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-900">
+                <div className="mx-auto inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-emerald-300/60 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-900">
                   <span>Word hint:</span>
                   <span className="underline">{page.vocab.word}</span>
                   <span>— {lang === 'hi' ? page.vocab.meaningHi : page.vocab.meaning}</span>
+                  <button
+                    type="button"
+                    onClick={() => speakSpellWord(page.vocab!.word, 'en', { muted })}
+                    className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-emerald-100"
+                    title="Spell this word"
+                  >
+                    <Sparkles className="h-3 w-3" /> Spell
+                  </button>
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                 <button
                   type="button"
                   disabled={pageIdx === 0}
@@ -110,9 +134,29 @@ export function ReadingLibrary({
                 <button
                   type="button"
                   onClick={() => readPage(displaySentence, activeBook.language)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
                 >
                   <Volume2 className="h-4 w-4" /> Read Aloud
+                </button>
+                <button
+                  type="button"
+                  onClick={() => readPage(displaySentence, activeBook.language, true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                  title="Read slowly for phonics"
+                >
+                  <span>🐢</span> Slow
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopSpeaking();
+                    setHighlightChar(-1);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white px-3 py-2.5 text-xs font-bold text-[#444] hover:bg-rose-50 hover:text-rose-700"
+                  title="Stop reading"
+                  aria-label="Stop reading"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
                 </button>
                 <button
                   type="button"
@@ -125,6 +169,10 @@ export function ReadingLibrary({
                 >
                   {pageIdx + 1 === activeBook.pages.length ? 'Take Story Quiz' : 'Next'} <ArrowRight className="h-4 w-4" />
                 </button>
+              </div>
+
+              <div className="pt-1">
+                <VoicePracticeButton targetText={displaySentence} lang={activeBook.language} muted={muted} />
               </div>
             </div>
           ) : (
